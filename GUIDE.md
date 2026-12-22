@@ -18,7 +18,7 @@ Dial 3D simule le M5Stack Dial v1.1 : tu peux le programmer, le démonter et l'a
 2. Windows peut afficher « Éditeur inconnu », car l'installateur n'est pas signé. Clique sur « Informations complémentaires », puis « Exécuter quand même ».
 3. Ouvre Dial 3D, puis clique sur **Lancer**. Le programme démarre sur le Dial de droite.
 
-Le bandeau du haut donne les trois espaces : **Programmer**, **Explorer en 3D** et **Réviser**. À droite, le bouton change entre thème clair et thème sombre.
+Le bandeau du haut donne les quatre espaces : **Programmer**, **Explorer en 3D**, **Réviser** et **Guide**, cette notice, lisible sans internet. À droite, le bouton change entre thème clair et thème sombre.
 
 ## Programmer
 

@@ -1,6 +1,6 @@
-// Cadre de l'application : les trois espaces, le thème et la boîte de question.
+// Cadre de l'application : les quatre espaces, le thème et la boîte de question.
 const $ = (id) => document.getElementById(id);
-const VIEWS = ["programmer", "explorer", "reviser"];
+const VIEWS = ["programmer", "explorer", "reviser", "guide"];
 
 export function createShell() {
   const buttons = VIEWS.map((name) => $(`nav-${name}`));

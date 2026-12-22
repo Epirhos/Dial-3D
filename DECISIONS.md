@@ -133,3 +133,7 @@ Chaque entrée donne le choix, sa raison et l'alternative écartée.
 **56. Pas d'accent dans le chemin du compilateur :** l'assembleur d'Espressif échoue. Si le nom d'utilisateur en contient, l'application utilise un dossier de `ProgramData` réservé à cette personne.
 
 **57. arduino-cli (GPL 3) reste un programme séparé,** livré avec sa licence et l'adresse de son code.
+
+## Guide
+
+**58. Un seul fichier, `GUIDE.md`,** pour le dépôt et pour l'application. Deux copies finiraient par se contredire. Un test vérifie ses liens, ses images, et que chaque bouton y est expliqué.

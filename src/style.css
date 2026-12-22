@@ -305,6 +305,28 @@ dialog .actions { justify-content: flex-end; margin-top: 18px; }
 #form-error { min-height: 24px; margin-top: 6px; }
 
 /* Réviser */
+#guide { min-width: 0; }
+#guide:not([hidden]) { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; }
+.guide-menu { display: flex; flex-direction: column; gap: 0; overflow-y: auto; padding: 18px 12px 40px; border-right: 1px solid var(--line); background: var(--surface); }
+.guide-menu a { padding: 7px 10px; border-radius: 6px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.guide-menu a.sub { padding-left: 24px; color: var(--muted); font-weight: 400; }
+.guide-menu a:hover { background: var(--hover); }
+.guide-text { overflow-y: auto; padding: 26px 32px 80px; font-size: 16px; line-height: 1.6; }
+.guide-text > * { max-width: 860px; margin: 0 0 14px; }
+.guide-text h2 { font-size: 26px; }
+.guide-text h3 { margin-top: 40px; font-size: 21px; }
+.guide-text h4 { margin-top: 28px; font-size: 17px; }
+.guide-text :is(h2, h3, h4):focus { outline: none; }
+.guide-text :is(ul, ol) { padding-left: 24px; }
+.guide-text li { margin-bottom: 6px; }
+.guide-text a { color: var(--pick); }
+.guide-text img { display: block; max-width: min(100%, 860px); height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.guide-text .note { padding: 10px 14px; border-left: 3px solid var(--orange); background: var(--well); }
+.guide-text pre { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--well); font: var(--mono); overflow-x: auto; }
+.guide-text code { padding: 1px 5px; border-radius: 4px; background: var(--hover); font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.9em; }
+.guide-text .table { overflow-x: auto; }
+.guide-text table { width: 100%; border-collapse: collapse; }
+.guide-text :is(th, td) { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 #reviser { overflow-y: auto; min-height: 0; }
 #review { max-width: 760px; margin: 0 auto; padding: 28px 22px 60px; font-size: 16px; line-height: 1.6; }
 #review > section { padding: 20px 22px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
@@ -323,4 +345,13 @@ dialog .actions { justify-content: flex-end; margin-top: 18px; }
   .view-bar { flex-wrap: wrap; justify-content: center; gap: 8px; }
   .view-bar .slider { flex: 1 1 70px; min-width: 70px; grid-template-columns: 1fr 40px; gap: 4px; }
   .resources li { align-items: flex-start; }
+}
+@media (max-width: 900px) {
+  #guide:not([hidden]) { display: block; }
+  .guide-menu { padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .guide-text { padding: 20px 16px 60px; }
+}
+@media (max-width: 520px) { /* quatre onglets sur un petit écran */
+  header nav { gap: 0; }
+  header nav button { min-width: 0; padding: 0 2px; font-size: 14px; }
 }

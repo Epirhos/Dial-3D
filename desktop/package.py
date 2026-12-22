@@ -38,10 +38,11 @@ def main():
         shutil.rmtree(APP)
     APP.mkdir(parents=True)
     ignore = shutil.ignore_patterns("__pycache__", "*.py")
-    for folder in ("src", "data", "assets", "vendor"):
+    for folder in ("src", "data", "assets", "vendor", "docs"):
         shutil.copytree(ROOT / folder, APP / folder)
     shutil.copytree(ROOT / "bench", APP / "bench", ignore=lambda d, n: ignore(d, n) if Path(d) == ROOT / "bench" else [])
-    shutil.copy(ROOT / "index.html", APP)
+    for page in ("index.html", "GUIDE.md"):
+        shutil.copy(ROOT / page, APP)
     # Toujours les programmes de départ, jamais ceux de la personne qui fabrique l'installateur.
     shutil.copytree(ROOT / "firmware" / "tests", APP / "firmware" / "tests")
     for name, place in (("main.cpp", "src"), ("main.py", "micropython")):

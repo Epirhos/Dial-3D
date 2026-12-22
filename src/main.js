@@ -2,6 +2,7 @@
 import { createBench } from "./bench_ui.js";
 import { createScene } from "./scene.js";
 import { createAssembly } from "./assembly_logic.js";
+import { createGuide } from "./guide_ui.js";
 import { createShell } from "./shell.js";
 import { createProgress } from "./progress.js";
 import { createReview } from "./review_ui.js";
@@ -21,7 +22,8 @@ function readProgress() {
 }
 
 async function start() {
-  const shell = createShell();
+  const shell = createShell(), guide = document.getElementById("guide");
+  createGuide(guide).catch((error) => { guide.textContent = `Guide illisible : ${error.message}.`; });
   const [data, lessons] = await Promise.all(["data/parts_data.json", "data/lessons.json"].map(readJson));
   document.getElementById("module-name").textContent = data.module.name;
 

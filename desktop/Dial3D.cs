@@ -125,7 +125,7 @@ class Server : IDisposable
     const int MaxBody = 10000000, FirstPort = 47811;
     static readonly Dictionary<string, string> Types = new Dictionary<string, string> {
         { ".html", "text/html; charset=utf-8" }, { ".css", "text/css; charset=utf-8" }, { ".js", "text/javascript; charset=utf-8" }, { ".mjs", "text/javascript; charset=utf-8" },
-        { ".json", "application/json" }, { ".svg", "image/svg+xml" }, { ".wasm", "application/wasm" }, { ".glb", "model/gltf-binary" },
+        { ".json", "application/json" }, { ".png", "image/png" }, { ".md", "text/plain; charset=utf-8" }, { ".svg", "image/svg+xml" }, { ".wasm", "application/wasm" }, { ".glb", "model/gltf-binary" },
         { ".py", "text/plain; charset=utf-8" }, { ".cpp", "text/plain; charset=utf-8" }, { ".h", "text/plain; charset=utf-8" }, { ".ttf", "font/ttf" } };
 
     readonly Folders folders;

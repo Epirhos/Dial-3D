@@ -115,7 +115,8 @@ npm test               Node.js 22 ou plus récent, sans paquet
 | `desktop/` | Application Windows, installateur, `LICENCES.txt`. `Projects.cs`, `Clangd.cs`, `Board.cs` et `Mailbox.cs` font le même travail que leurs équivalents de `bench/` |
 | `vendor/` | Three.js r188, Monaco 0.58.0, Pyright 1.40.2, MicroPython 1.29 : copies locales, licences MIT |
 | `tests/` | Tests sans dépendance |
-| `GUIDE.md`, `docs/images/` | Guide d'utilisation et ses captures |
+| `GUIDE.md`, `docs/images/` | Guide d'utilisation et ses captures, affichés aussi dans l'application |
+| `src/guide_text.js`, `src/guide_ui.js` | Lecture et affichage du guide |
 
 ## Une pièce dans `parts_data.json`
 
