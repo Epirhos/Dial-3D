@@ -1,0 +1,11 @@
+{
+  "nom": "Compteur",
+  "alimentation": { "usb": true, "batterie": false },
+  "essais": [
+    { "action": "attendre", "ms": 300, "texte": "0", "but": "Le compteur démarre à 0" },
+    { "action": "tourner", "crans": 5, "texte": "5", "but": "5 crans à droite ajoutent 5" },
+    { "action": "tourner", "crans": -8, "texte": "0", "but": "Il ne descend pas sous 0" },
+    { "action": "tourner", "crans": 3, "texte": "3", "but": "Il repart de 0" },
+    { "action": "appuyer", "ms": 100, "texte": "0", "but": "Le bouton remet à zéro" }
+  ]
+}

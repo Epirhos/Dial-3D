@@ -1,0 +1,2887 @@
+{
+  "stamp": {
+    "title": "Stamp-S3A (ESP32-S3)",
+    "subtitle": "Le cerveau",
+    "danger": false,
+    "resources": [
+      [
+        "Microcontrôleur (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Microcontr%C3%B4leur",
+        "Pour comprendre ce qu'est un microcontrôleur."
+      ],
+      [
+        "ESP32 (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/ESP32",
+        "La famille de puces à laquelle appartient celle du Dial."
+      ],
+      [
+        "Page officielle du Stamp-S3A",
+        "anglais",
+        "https://docs.m5stack.com/en/core/Stamp-S3A",
+        "Les caractéristiques de cette petite carte."
+      ],
+      [
+        "Fiche technique de l'ESP32-S3",
+        "anglais",
+        "https://documentation.espressif.com/esp32-s3_datasheet_en.html",
+        "La référence du fabricant, longue : cherche seulement le mot utile."
+      ],
+      [
+        "Schéma du Stamp S3",
+        "anglais",
+        "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1150/Sch_StampS3_v0.3.3.pdf",
+        "Le plan électrique du module."
+      ]
+    ],
+    "words": [
+      [
+        "Microcontrôleur",
+        "un ordinateur complet dans une seule puce : processeur, mémoire et broches d'entrée-sortie."
+      ],
+      [
+        "SRAM",
+        "mémoire de travail rapide, effacée quand le courant est coupé."
+      ],
+      [
+        "Flash",
+        "mémoire qui garde le programme et les sauvegardes sans courant."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ],
+      [
+        "LED",
+        "petite lampe électronique."
+      ],
+      [
+        "Quartz",
+        "cristal qui vibre à une fréquence très stable."
+      ],
+      [
+        "Tension",
+        "la « pression » électrique, en volts."
+      ]
+    ],
+    "summary": "Le Stamp-S3A est une petite carte amovible qui porte la puce ESP32-S3FN8. C'est elle qui exécute ton programme : elle lit la bague, fait les calculs, puis dessine le résultat à l'écran.",
+    "analogy": "Pense à un cuisinier. La flash est son livre de recettes : elle reste sur l'étagère, même la nuit. La SRAM est son plan de travail : rapide, mais vidé à chaque fermeture.",
+    "diagram": {
+      "nodes": [
+        [
+          "in",
+          "Bague, tactile,\nboutons",
+          1,
+          0
+        ],
+        [
+          "pow",
+          "3,3 V",
+          0,
+          1
+        ],
+        [
+          "cpu",
+          "ESP32-S3",
+          1,
+          1
+        ],
+        [
+          "mem",
+          "Flash\n8 Mo",
+          2,
+          1
+        ],
+        [
+          "out",
+          "Écran,\nbuzzer",
+          0,
+          2
+        ],
+        [
+          "radio",
+          "Radio\n2,4 GHz",
+          2,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "pow",
+          "cpu",
+          "energie",
+          "L'alimentation réveille la puce."
+        ],
+        [
+          "mem",
+          "cpu",
+          "signal",
+          "La puce lit ton programme dans la flash."
+        ],
+        [
+          "in",
+          "cpu",
+          "signal",
+          "Tes gestes arrivent sous forme de 0 et de 1."
+        ],
+        [
+          "cpu",
+          "out",
+          "signal",
+          "Le programme répond par une image ou un son."
+        ],
+        [
+          "cpu",
+          "radio",
+          "signal",
+          "Il peut aussi parler à un autre appareil."
+        ]
+      ]
+    },
+    "example": "Tu tournes la bague d'un cran. La puce tourne à 240 MHz : en une milliseconde, elle dispose de 240 000 battements d'horloge pour lire la bague, calculer et préparer le dessin. Pour toi, c'est instantané.",
+    "keys": [
+      "Le Stamp est le seul endroit où ton programme s'exécute.",
+      "La SRAM s'efface sans courant ; la flash garde tout.",
+      "Tenir G0 pendant la mise sous tension prépare la puce à recevoir un programme."
+    ],
+    "how": "La puce contient deux cœurs qui tournent à 240 MHz, 512 Ko de SRAM et 8 Mo de flash. Le module ajoute un port USB-C, une antenne 2,4 GHz, un bouton G0, un quartz de 40 MHz et une LED couleur. Au démarrage, la puce lit l'état de certaines broches, dites « de configuration », pour savoir si elle doit lancer ton programme ou attendre un nouveau. C'est pour cela que tenir G0 pendant la mise sous tension active le mode téléchargement.",
+    "links": [
+      [
+        "Toutes les puces",
+        "Le Stamp est relié à la carte principale par deux rangées de broches (17 et 11)."
+      ],
+      [
+        "USB-C",
+        "G19 et G20 transportent les données USB."
+      ],
+      [
+        "LED couleur",
+        "Données sur G21, mais il faut d'abord mettre G38 à 1 pour l'alimenter."
+      ]
+    ],
+    "limits": [
+      "Il n'a pas de PSRAM (mémoire vive externe) : seuls les 512 Ko internes sont disponibles, et le système et la radio en prennent une partie.",
+      "Une image complète de l'écran occupe 115 200 octets, soit déjà plus d'un cinquième de cette mémoire.",
+      "G0, G3, G45 et G46 sont lues au démarrage. Or G3 pilote le buzzer et G46 pilote HOLD : ne branche rien qui force leur niveau.",
+      "La flash s'use quand on l'écrit : il ne faut pas sauvegarder à chaque cran de bague."
+    ],
+    "oral": [
+      "Pourquoi l'absence de PSRAM influence-t-elle ta façon de dessiner à l'écran ?",
+      "Sans PSRAM, tout tient dans 512 Ko partagés avec le système et la radio. Une image plein écran de 240 × 240 pixels sur 16 bits prend 115 200 octets. Je peux en garder une seule, ou ne redessiner que les zones qui changent, mais deux images complètes seraient un gaspillage."
+    ],
+    "quiz": [
+      {
+        "question": "Combien de SRAM interne possède l'ESP32-S3 ?",
+        "answers": [
+          "512 Ko",
+          "8 Mo",
+          "384 Ko",
+          "2 Mo"
+        ],
+        "why": "512 Ko de SRAM. 8 Mo est la taille de la flash, 384 Ko celle de la ROM."
+      },
+      {
+        "question": "Que se passe-t-il pour une variable en SRAM quand le courant est coupé ?",
+        "answers": [
+          "Elle est perdue",
+          "Elle est copiée en flash",
+          "Elle reste une minute",
+          "Elle passe dans l'horloge"
+        ],
+        "why": "La SRAM a besoin de courant. Il faut écrire soi-même en flash."
+      },
+      {
+        "question": "Quelle broche faut-il activer avant d'utiliser la LED couleur du Stamp-S3A ?",
+        "answers": [
+          "G38",
+          "G21",
+          "G46",
+          "G0"
+        ],
+        "why": "G38 alimente la LED. G21 transporte ensuite les données."
+      },
+      {
+        "question": "Pourquoi éviter de sauvegarder à chaque cran de bague ?",
+        "answers": [
+          "La flash s'use à chaque écriture",
+          "La flash est effacée à chaque redémarrage",
+          "L'écriture en flash coupe le bus de l'écran",
+          "La flash contient moins de place que la SRAM"
+        ],
+        "why": "On attend une pause d'environ deux secondes, puis on écrit une seule fois."
+      }
+    ],
+    "code": {
+      "note": "Compte les démarrages et garde le total en flash. Appuie sur RST : le nombre augmente.",
+      "python": "import M5\nfrom M5 import *\nfrom esp32 import NVS\n\nM5.begin()\nflash = NVS(\"cours\")\ntry:\n    count = flash.get_i32(\"starts\") + 1\nexcept OSError:  # rien n'a encore été enregistré\n    count = 1\nflash.set_i32(\"starts\", count)\nflash.commit()\nprint(\"Demarrage numero\", count)\n\nwhile True:\n    M5.update()\n",
+      "cpp": "#include <M5Dial.h>\n#include <Preferences.h>\n\nPreferences flash;\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n  flash.begin(\"cours\", false);\n  int count = flash.getInt(\"starts\", 0) + 1;\n  flash.putInt(\"starts\", count);\n  Serial.printf(\"Demarrage numero %d\\n\", count);\n}\n\nvoid loop() {\n  M5Dial.update();\n}\n"
+    }
+  },
+  "ecran": {
+    "title": "Écran GC9A01",
+    "subtitle": "240 × 240 pixels, rond, 1,28 pouce",
+    "danger": false,
+    "resources": [
+      [
+        "Écran à cristaux liquides (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/%C3%89cran_%C3%A0_cristaux_liquides",
+        "Comment une dalle fabrique une image."
+      ],
+      [
+        "Serial Peripheral Interface (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Serial_Peripheral_Interface",
+        "La liaison entre la puce et l'écran."
+      ],
+      [
+        "Écran du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/display",
+        "Les fonctions de dessin officielles."
+      ],
+      [
+        "Librairie M5GFX",
+        "anglais",
+        "https://github.com/m5stack/M5GFX",
+        "Le code source de ces fonctions."
+      ],
+      [
+        "Page officielle du Dial v1.1",
+        "anglais",
+        "https://docs.m5stack.com/en/core/Dial_v1.1",
+        "Le tableau des broches et la section sur l'alimentation."
+      ]
+    ],
+    "words": [
+      [
+        "Pixel",
+        "un point de l'image."
+      ],
+      [
+        "SPI",
+        "liaison rapide où une horloge rythme l'envoi des bits sur un fil de données."
+      ],
+      [
+        "RGB565",
+        "codage d'une couleur sur 16 bits : 5 pour le rouge, 6 pour le vert, 5 pour le bleu."
+      ],
+      [
+        "Rétroéclairage",
+        "LED placées derrière la dalle : sans elles, l'image existe mais reste invisible."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ],
+      [
+        "PWM",
+        "technique qui allume et éteint un signal très vite pour régler une puissance moyenne."
+      ],
+      [
+        "Transistor",
+        "interrupteur commandé électriquement."
+      ]
+    ],
+    "summary": "L'écran affiche ce que ton programme dessine. La puce GC9A01, intégrée à la dalle, garde l'image en mémoire et la rafraîchit seule. Le processeur ne lui envoie que ce qui change.",
+    "analogy": "C'est un tableau blanc. Pour corriger un chiffre, tu effaces ce chiffre, pas tout le tableau. Le rétroéclairage est la lampe de la salle : éteinte, le dessin est toujours là, mais tu ne le vois plus.",
+    "diagram": {
+      "nodes": [
+        [
+          "cpu",
+          "ESP32-S3",
+          1,
+          0
+        ],
+        [
+          "chip",
+          "Puce GC9A01",
+          0,
+          1
+        ],
+        [
+          "light",
+          "Rétro-\néclairage",
+          2,
+          1
+        ],
+        [
+          "eye",
+          "Image\nvisible",
+          1,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "cpu",
+          "chip",
+          "signal",
+          "Les couleurs partent par le bus SPI, bit par bit."
+        ],
+        [
+          "cpu",
+          "light",
+          "energie",
+          "G9 commande le transistor qui allume la lumière."
+        ],
+        [
+          "chip",
+          "eye",
+          "signal",
+          "La puce règle la couleur de chaque pixel."
+        ],
+        [
+          "light",
+          "eye",
+          "geste",
+          "La lumière traverse la dalle jusqu'à ton œil."
+        ]
+      ]
+    },
+    "example": "Tu changes un nombre dans une zone de 100 × 40 pixels. Chaque pixel prend 2 octets : tu envoies 8 000 octets. Redessiner tout l'écran en demanderait 115 200, soit 14 fois plus.",
+    "keys": [
+      "Redessine seulement ce qui change.",
+      "L'image et la lumière sont deux choses séparées.",
+      "Un fond noir n'économise pas la batterie ; baisser la luminosité, oui."
+    ],
+    "how": "Le processeur choisit une zone, puis envoie les couleurs des pixels, bit par bit. La broche RS (G4) indique si l'octet envoyé est un ordre ou une donnée. Un transistor commandé par G9 allume le rétroéclairage. En l'allumant et en l'éteignant très vite (technique appelée PWM), on règle la luminosité.",
+    "links": [
+      [
+        "Processeur",
+        "RS G4, MOSI G5, SCK G6, CS G7, RESET G8, rétroéclairage G9."
+      ],
+      [
+        "RFID et tactile",
+        "Ils partagent la même ligne de RESET, G8."
+      ]
+    ],
+    "limits": [
+      "L'écran est rond mais la mémoire est carrée : les coins sont calculés pour rien et ne se voient jamais.",
+      "À 40 MHz, envoyer une image complète prend au moins 23 ms, soit 43 images par seconde au maximum.",
+      "Mettre G8 à 0 réinitialise aussi le tactile et le lecteur RFID.",
+      "Afficher quatre valeurs sur 32 mm de diamètre impose de gros chiffres et peu de texte."
+    ],
+    "oral": [
+      "Pourquoi ne redessine-t-on que la zone modifiée ?",
+      "Une image complète représente 115 200 octets et au moins 23 ms de transfert à 40 MHz. Si seul le total de vie change, je redessine son rectangle : l'affichage répond plus vite, le processeur reste disponible et l'image ne clignote pas."
+    ],
+    "quiz": [
+      {
+        "question": "Combien d'octets occupe une image complète en RGB565 ?",
+        "answers": [
+          "115 200",
+          "57 600",
+          "172 800",
+          "240 000"
+        ],
+        "why": "240 × 240 = 57 600 pixels, à 2 octets chacun : 115 200."
+      },
+      {
+        "question": "Quelle broche commande le rétroéclairage ?",
+        "answers": [
+          "G9",
+          "G4",
+          "G8",
+          "G3"
+        ],
+        "why": "G9 commande le transistor du rétroéclairage."
+      },
+      {
+        "question": "Mettre G8 à 0 réinitialise :",
+        "answers": [
+          "L'écran, le tactile et le RFID",
+          "L'écran seulement, car G8 lui est réservée",
+          "L'écran et l'horloge, mais pas le tactile",
+          "Le processeur et toute la carte"
+        ],
+        "why": "La ligne de RESET est commune à ces trois composants."
+      },
+      {
+        "question": "Quel réglage économise le plus d'énergie sur cet écran ?",
+        "answers": [
+          "Baisser le rétroéclairage",
+          "Choisir un fond entièrement noir",
+          "Dessiner des formes plus petites",
+          "Réduire le nombre de couleurs affichées"
+        ],
+        "why": "Le rétroéclairage éclaire toute la dalle, même pour afficher du noir."
+      }
+    ],
+    "code": {
+      "note": "Ne redessine que le nombre, jamais tout l'écran.",
+      "python": "import M5\nfrom M5 import *\nimport time\n\nM5.begin()\nLcd.setTextSize(4)\nLcd.setTextColor(0xFFFFFF, 0x000000)  # le fond efface l'ancien chiffre\nn = 0\n\nwhile True:\n    M5.update()\n    Lcd.drawString(\"%3d\" % n, 80, 100)\n    n = (n + 1) % 1000\n    time.sleep_ms(200)\n",
+      "cpp": "#include <M5Dial.h>\n\nint n = 0;\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n  M5Dial.Display.setTextDatum(middle_center);\n  M5Dial.Display.setTextSize(4);\n  M5Dial.Display.setTextColor(WHITE, BLACK);  // le fond efface l'ancien chiffre\n}\n\nvoid loop() {\n  M5Dial.update();\n  char text[8];\n  snprintf(text, sizeof text, \"%3d\", n);\n  M5Dial.Display.drawString(text, 120, 120);\n  n = (n + 1) % 1000;\n  delay(200);\n}\n"
+    }
+  },
+  "tactile": {
+    "title": "Tactile FT3267",
+    "subtitle": "La vitre qui sent le doigt",
+    "danger": false,
+    "resources": [
+      [
+        "Écran tactile (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/%C3%89cran_tactile",
+        "Les différentes façons de détecter un doigt."
+      ],
+      [
+        "I2C (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/I2C",
+        "Le bus qui transporte la position."
+      ],
+      [
+        "Tactile du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/touch",
+        "Les fonctions officielles."
+      ],
+      [
+        "Adresses I2C de M5Stack",
+        "anglais",
+        "https://docs.m5stack.com/en/product_i2c_addr",
+        "Pour retrouver l'adresse d'une puce."
+      ]
+    ],
+    "words": [
+      [
+        "Capacitif",
+        "qui détecte la perturbation électrique causée par un doigt, sans pression."
+      ],
+      [
+        "I2C",
+        "liaison à deux fils partagés où chaque puce possède une adresse."
+      ],
+      [
+        "Interruption",
+        "signal qui prévient le processeur qu'un événement vient d'arriver."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ]
+    ],
+    "summary": "Sous la vitre, une grille d'électrodes transparentes repère la position du doigt. La puce FT3267 calcule cette position et la donne au processeur.",
+    "analogy": "Une toile d'araignée n'a pas besoin de voir la mouche : elle sent quels fils bougent. La grille d'électrodes fait pareil avec la charge électrique de ton doigt.",
+    "diagram": {
+      "nodes": [
+        [
+          "finger",
+          "Doigt",
+          0,
+          0
+        ],
+        [
+          "grid",
+          "Grille\nd'électrodes",
+          1,
+          0
+        ],
+        [
+          "chip",
+          "Puce FT3267",
+          2,
+          0
+        ],
+        [
+          "cpu",
+          "ESP32-S3",
+          1,
+          1.2
+        ]
+      ],
+      "edges": [
+        [
+          "finger",
+          "grid",
+          "geste",
+          "Le doigt modifie la charge de quelques électrodes."
+        ],
+        [
+          "grid",
+          "chip",
+          "signal",
+          "La puce mesure où la charge a changé."
+        ],
+        [
+          "chip",
+          "cpu",
+          "signal",
+          "INT prévient, puis la position part par le bus I2C."
+        ]
+      ]
+    },
+    "example": "Tu touches le centre de l'écran. La puce répond x = 120, y = 120, car l'écran mesure 240 pixels de côté. Ton programme compare ces deux nombres à la zone d'un bouton pour savoir s'il est touché.",
+    "keys": [
+      "Le tactile sent une charge électrique, pas une pression.",
+      "Il donne deux nombres : x et y.",
+      "Un doigt est large : dessine de grandes zones."
+    ],
+    "how": "Quand un doigt approche, il modifie la charge électrique de quelques électrodes. La puce mesure ces variations et en déduit une position (x, y). Elle signale l'événement sur la broche INT (G14). Le processeur lit alors la position par le bus I2C.",
+    "links": [
+      [
+        "Processeur",
+        "SDA G11, SCL G12, INT G14, adresse 0x38."
+      ],
+      [
+        "Bus partagé",
+        "Le lecteur RFID (0x28) et l'horloge (0x51) utilisent les mêmes fils."
+      ]
+    ],
+    "limits": [
+      "Il fonctionne mal avec des gants épais ou des gouttes d'eau.",
+      "Un doigt couvre environ 10 mm, soit presque un tiers du diamètre : prévois de grandes zones.",
+      "Appuyer fort sur la vitre enfonce aussi le bouton WAKE : le programme doit distinguer les deux gestes."
+    ],
+    "oral": [
+      "Comment le processeur sait-il qu'il doit lire le tactile, et comment évite-t-il de le confondre avec l'horloge ?",
+      "La broche INT, sur G14, signale un contact. Le processeur interroge ensuite l'adresse 0x38 sur le bus I2C. L'horloge est sur les mêmes fils mais répond à 0x51, donc elle ignore le message."
+    ],
+    "quiz": [
+      {
+        "question": "Quelle est l'adresse I2C du tactile ?",
+        "answers": [
+          "0x38",
+          "0x28",
+          "0x51",
+          "0x46"
+        ],
+        "why": "0x38 pour le tactile, 0x28 pour le RFID, 0x51 pour l'horloge."
+      },
+      {
+        "question": "À quoi sert la broche INT du tactile ?",
+        "answers": [
+          "Prévenir le processeur d'un contact",
+          "Alimenter les électrodes de la vitre",
+          "Transmettre la position (x, y) du doigt",
+          "Choisir l'adresse I2C de la puce"
+        ],
+        "why": "INT (G14) signale l'événement. La position se lit ensuite par I2C."
+      },
+      {
+        "question": "Pourquoi le tactile et l'horloge peuvent-ils partager les mêmes fils ?",
+        "answers": [
+          "Leurs adresses sont différentes",
+          "Ils fonctionnent à tour de rôle chaque seconde",
+          "Leurs tensions sont différentes",
+          "Ils ont chacun une horloge"
+        ],
+        "why": "Chaque message I2C commence par une adresse."
+      },
+      {
+        "question": "Un écran tactile capacitif détecte :",
+        "answers": [
+          "Une perturbation électrique due au doigt",
+          "La force exercée par le doigt sur la vitre",
+          "La chaleur dégagée par le doigt",
+          "L'ombre du doigt devant le rétroéclairage"
+        ],
+        "why": "Aucune pression n'est nécessaire, d'où les problèmes avec des gants."
+      }
+    ],
+    "code": {
+      "note": "Touche l'écran : un point apparaît sous ton doigt.",
+      "python": "import M5\nfrom M5 import *\n\nM5.begin()\nwhile True:\n    M5.update()\n    if Touch.getCount():\n        Lcd.fillCircle(Touch.getX(), Touch.getY(), 6, 0x33AAFF)\n",
+      "cpp": "#include <M5Dial.h>\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n}\n\nvoid loop() {\n  M5Dial.update();\n  auto touch = M5Dial.Touch.getDetail();\n  if (touch.isPressed()) M5Dial.Display.fillCircle(touch.x, touch.y, 6, TFT_CYAN);\n}\n"
+    }
+  },
+  "encodeur": {
+    "title": "Encodeur EC30",
+    "subtitle": "La bague qui compte",
+    "danger": false,
+    "resources": [
+      [
+        "Codeur rotatif (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Codeur_rotatif",
+        "Le principe, avec des schémas."
+      ],
+      [
+        "Encodeur du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/encoder",
+        "L'exemple officiel en C++."
+      ],
+      [
+        "Rotary dans UIFlow2",
+        "anglais",
+        "https://uiflow-micropython.readthedocs.io/en/latest/hardware/rotary.html",
+        "L'équivalent en MicroPython."
+      ],
+      [
+        "Pull-up Resistors (SparkFun)",
+        "anglais",
+        "https://learn.sparkfun.com/tutorials/pull-up-resistors",
+        "Pourquoi une ligne a besoin d'une résistance de tirage."
+      ],
+      [
+        "Schéma du Dial v1.1",
+        "anglais",
+        "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1126/Sch_Dial_v1.1.pdf",
+        "Le plan électrique complet, à ouvrir quand tu veux vérifier un détail."
+      ]
+    ],
+    "words": [
+      [
+        "Encodeur rotatif",
+        "composant qui transforme une rotation en impulsions électriques."
+      ],
+      [
+        "Quadrature",
+        "deux signaux identiques décalés d'un quart de période."
+      ],
+      [
+        "Rebond",
+        "série de contacts très brefs et parasites quand un contact mécanique se ferme."
+      ],
+      [
+        "Résistance de tirage",
+        "résistance qui maintient une ligne à 1 quand rien ne la force à 0."
+      ],
+      [
+        "Masse (GND)",
+        "référence 0 V du circuit."
+      ]
+    ],
+    "summary": "La bague grise entraîne un disque qui ouvre et ferme deux contacts, A et B. Ils ne basculent jamais au même instant. L'ordre dans lequel ils changent révèle le sens de rotation.",
+    "analogy": "Une personne marche derrière un mur, et tu ne vois que ses pieds. Si le gauche passe avant le droit, elle va dans un sens ; sinon, dans l'autre. Les contacts A et B sont ces deux pieds.",
+    "diagram": {
+      "nodes": [
+        [
+          "ring",
+          "Bague",
+          1,
+          0
+        ],
+        [
+          "a",
+          "Contact A\nG41",
+          0,
+          1
+        ],
+        [
+          "b",
+          "Contact B\nG40",
+          2,
+          1
+        ],
+        [
+          "cpu",
+          "ESP32-S3\ncompte",
+          1,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "ring",
+          "a",
+          "geste",
+          "En tournant, la bague ouvre et ferme A."
+        ],
+        [
+          "ring",
+          "b",
+          "geste",
+          "Elle fait pareil avec B, un peu décalé."
+        ],
+        [
+          "a",
+          "cpu",
+          "signal",
+          "Si A change le premier, on tourne dans un sens."
+        ],
+        [
+          "b",
+          "cpu",
+          "signal",
+          "Si B change le premier, on tourne dans l'autre."
+        ]
+      ]
+    },
+    "example": "Tu tournes la bague de 3 crans. Le processeur voit 3 × 4 = 12 transitions. En C++, tu divises 12 par 4 pour retrouver 3. En MicroPython, UIFlow2 donne déjà 3.",
+    "keys": [
+      "L'ordre des signaux A et B donne le sens.",
+      "Un cran vaut 4 transitions ; un tour vaut 16 crans.",
+      "L'encodeur donne un déplacement, jamais une position."
+    ],
+    "how": "Au repos, une résistance de 10 kΩ maintient chaque ligne à 3,3 V. Quand un contact se ferme, il relie la ligne à la masse : elle passe à 0. Un condensateur de 100 nF absorbe une partie des rebonds. Un tour contient 16 crans et 64 transitions, soit 4 transitions par cran. Le programme doit donc diviser par 4 pour compter en crans.",
+    "links": [
+      [
+        "Processeur",
+        "A sur G41, B sur G40."
+      ],
+      [
+        "Bague grise",
+        "Quatre clips la fixent à l'axe noir de l'encodeur."
+      ]
+    ],
+    "limits": [
+      "Il est relatif : il donne un déplacement, jamais une position absolue. Après une coupure, il faut relire la valeur sauvegardée.",
+      "C'est un contact mécanique, donc il s'use et rebondit.",
+      "Sans interruption pour surveiller les broches, un programme occupé perd des crans. Les librairies M5Stack utilisent des interruptions.",
+      "La page officielle indique une alimentation 5 V, mais le schéma v1.1 montre des tirages à 3,3 V, ce que l'ESP32-S3 exige."
+    ],
+    "oral": [
+      "Comment deux signaux suffisent-ils pour connaître le sens de rotation ?",
+      "A et B sont décalés d'un quart de période. Quand A change, je regarde B : selon qu'ils sont égaux ou différents, je sais quel contact est en avance, donc le sens. Avec un seul signal, je saurais que la bague tourne, mais pas dans quel sens."
+    ],
+    "quiz": [
+      {
+        "question": "Combien de transitions électriques correspondent à un cran ?",
+        "answers": [
+          "4",
+          "1",
+          "16",
+          "64"
+        ],
+        "why": "64 transitions par tour divisées par 16 crans donnent 4."
+      },
+      {
+        "question": "Qu'est-ce qui révèle le sens de rotation ?",
+        "answers": [
+          "L'ordre dans lequel A et B changent",
+          "La vitesse à laquelle le signal A change",
+          "La tension mesurée sur la ligne B",
+          "Le nombre de crans franchis depuis le démarrage"
+        ],
+        "why": "C'est le principe de la quadrature."
+      },
+      {
+        "question": "Que vaut la ligne A quand son contact est ouvert ?",
+        "answers": [
+          "1, grâce à la résistance de tirage",
+          "0, car la ligne n'est reliée à rien",
+          "0, car le condensateur se décharge",
+          "Une valeur imprévisible, qui flotte"
+        ],
+        "why": "10 kΩ tirent la ligne vers 3,3 V. Sans elle, la valeur serait imprévisible."
+      },
+      {
+        "question": "Après une coupure de courant, l'encodeur connaît-il l'ancienne valeur ?",
+        "answers": [
+          "Non, il ne mesure que des déplacements",
+          "Oui, car sa position mécanique est absolue",
+          "Oui, tant que l'horloge reste alimentée",
+          "Oui, car la bague reste sur le même cran"
+        ],
+        "why": "Un encodeur relatif n'a pas de mémoire. La valeur vient de la flash."
+      }
+    ],
+    "code": {
+      "note": "Tourne la bague. En C++, on divise par 4 pour compter en crans ; UIFlow2 le fait déjà.",
+      "python": "import M5\nfrom M5 import *\nfrom hardware import Rotary\n\nM5.begin()\nrotary = Rotary()\nprint(\"Crans :\", rotary.get_rotary_value())\n\nwhile True:\n    M5.update()\n    if rotary.get_rotary_status():\n        print(\"Crans :\", rotary.get_rotary_value())\n",
+      "cpp": "#include <M5Dial.h>\n\nlong previous = -1;\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n}\n\nvoid loop() {\n  M5Dial.update();\n  long detent = M5Dial.Encoder.read() / 4;\n  if (detent != previous) {\n    previous = detent;\n    Serial.printf(\"Crans : %ld\\n\", detent);\n  }\n}\n"
+    }
+  },
+  "boutons": {
+    "title": "Boutons WAKE, RST et G0",
+    "subtitle": "Trois boutons, trois rôles",
+    "danger": false,
+    "resources": [
+      [
+        "Bouton (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Bouton-poussoir",
+        "Les familles de boutons."
+      ],
+      [
+        "Bouton du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/button",
+        "Appui court, appui long : les fonctions officielles."
+      ],
+      [
+        "Exemple Debounce (Arduino)",
+        "anglais",
+        "https://docs.arduino.cc/built-in-examples/digital/Debounce/",
+        "Comment ignorer les rebonds."
+      ],
+      [
+        "Page officielle du Dial v1.1",
+        "anglais",
+        "https://docs.m5stack.com/en/core/Dial_v1.1",
+        "Le tableau des broches et la section sur l'alimentation."
+      ]
+    ],
+    "words": [
+      [
+        "Reset",
+        "redémarrage forcé du processeur."
+      ],
+      [
+        "Masse (GND)",
+        "référence 0 V du circuit."
+      ],
+      [
+        "Diode",
+        "composant qui ne laisse passer le courant que dans un sens."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ],
+      [
+        "Flash",
+        "mémoire qui garde le programme et les sauvegardes sans courant."
+      ]
+    ],
+    "summary": "WAKE se trouve sous l'écran : tu l'actionnes en pressant la façade. RST, à l'arrière, redémarre la puce. G0, sur le Stamp, sert à charger un programme quand la méthode normale échoue.",
+    "analogy": "WAKE ressemble à une sonnette : un appui, et quelqu'un répond. RST ressemble au fait de débrancher puis rebrancher un appareil : tout recommence, sans rien demander.",
+    "diagram": {
+      "nodes": [
+        [
+          "wake",
+          "WAKE\nfaçade",
+          0,
+          0
+        ],
+        [
+          "rst",
+          "RST\narrière",
+          1,
+          0
+        ],
+        [
+          "g0",
+          "G0\nStamp",
+          2,
+          0
+        ],
+        [
+          "hold",
+          "Circuit de\nmaintien",
+          0,
+          1.1
+        ],
+        [
+          "cpu",
+          "ESP32-S3",
+          1,
+          1.1
+        ]
+      ],
+      "edges": [
+        [
+          "wake",
+          "hold",
+          "energie",
+          "Sur batterie, WAKE allume l'appareil."
+        ],
+        [
+          "wake",
+          "cpu",
+          "signal",
+          "Le programme lit aussi WAKE sur G42."
+        ],
+        [
+          "rst",
+          "cpu",
+          "signal",
+          "RST redémarre la puce : le programme ne peut pas le lire."
+        ],
+        [
+          "g0",
+          "cpu",
+          "signal",
+          "G0, lu au démarrage, prépare le téléchargement."
+        ]
+      ]
+    },
+    "example": "Tu appuies sur la façade : la ligne G42 passe de 1 à 0. Tu relâches : elle revient à 1. La librairie mesure la durée entre les deux et te dit « appui court » ou « appui long ».",
+    "keys": [
+      "Bouton pressé se lit 0, et non 1.",
+      "WAKE est le seul des trois prévu pour ton programme : il s'appelle BtnA.",
+      "RST redémarre tout ; ce qui n'est pas en flash est perdu."
+    ],
+    "how": "Chaque bouton relie sa ligne à la masse. WAKE a deux effets : il allume l'appareil sur batterie et il est lisible par le programme sur G42. Une diode (D10) évite que ces deux circuits se perturbent. L'anneau orange flottant et ses deux ressorts repoussent la façade après l'appui.",
+    "links": [
+      [
+        "WAKE",
+        "G42 et circuit de maintien. Dans la librairie, il s'appelle BtnA."
+      ],
+      [
+        "RST",
+        "Broche EN du processeur."
+      ],
+      [
+        "G0",
+        "Broche de configuration lue au démarrage."
+      ]
+    ],
+    "limits": [
+      "Un appui se lit à l'envers : bouton pressé donne 0.",
+      "Un bouton rebondit : il faut ignorer les changements pendant quelques millisecondes.",
+      "Sur batterie, RST éteint l'appareil au lieu de le redémarrer : HOLD retombe pendant le reset."
+    ],
+    "oral": [
+      "Pourquoi RST éteint-il le Dial quand il est sur batterie ?",
+      "Pendant le reset, la broche HOLD n'est plus commandée. Une résistance de 100 kΩ la ramène à 0, l'interrupteur électronique s'ouvre et la batterie est déconnectée. Sur USB, le Stamp reçoit directement le 5 V, donc il redémarre simplement."
+    ],
+    "quiz": [
+      {
+        "question": "Quand WAKE est pressé, le programme lit sur G42 :",
+        "answers": [
+          "0",
+          "1",
+          "5",
+          "Une position"
+        ],
+        "why": "Le bouton relie la ligne à la masse. On dit qu'il est actif à l'état bas."
+      },
+      {
+        "question": "Comment entrer en mode téléchargement ?",
+        "answers": [
+          "Tenir G0 pendant la mise sous tension",
+          "Tenir WAKE pendant dix secondes",
+          "Tourner la bague pendant le démarrage",
+          "Appuyer sur RST pendant que HOLD vaut 1"
+        ],
+        "why": "L'état de G0 est lu au démarrage."
+      },
+      {
+        "question": "Sur batterie, que fait RST ?",
+        "answers": [
+          "Il éteint l'appareil",
+          "Il efface la flash",
+          "Il recharge la batterie",
+          "Il ne fait rien"
+        ],
+        "why": "Pendant le reset, HOLD retombe à 0 et la batterie est coupée."
+      },
+      {
+        "question": "Qu'est-ce qu'un rebond ?",
+        "answers": [
+          "Des contacts parasites très brefs",
+          "Un appui long interprété comme deux appuis",
+          "Le retour lent de la façade après l'appui",
+          "Un second appui voulu par l'utilisateur"
+        ],
+        "why": "Le programme ou un condensateur doit les filtrer."
+      }
+    ],
+    "code": {
+      "note": "Appui court ou long sur WAKE.",
+      "python": "import M5\nfrom M5 import *\n\nM5.begin()\nwhile True:\n    M5.update()\n    if BtnA.wasClicked():\n        print(\"Appui court\")\n    if BtnA.wasHold():\n        print(\"Appui long\")\n",
+      "cpp": "#include <M5Dial.h>\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n}\n\nvoid loop() {\n  M5Dial.update();\n  if (M5Dial.BtnA.wasClicked()) Serial.println(\"Appui court\");\n  if (M5Dial.BtnA.wasHold()) Serial.println(\"Appui long\");\n}\n"
+    }
+  },
+  "rfid": {
+    "title": "RFID WS1850S et antenne",
+    "subtitle": "Lire une carte sans contact",
+    "danger": false,
+    "resources": [
+      [
+        "Radio-identification (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Radio-identification",
+        "Le principe et les usages."
+      ],
+      [
+        "RFID du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/rfid",
+        "L'exemple officiel."
+      ],
+      [
+        "I2C (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/I2C",
+        "Le bus qui transporte le numéro lu."
+      ],
+      [
+        "Fiche technique du WS1850S",
+        "du fabricant",
+        "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/core/M5Dial/WS1850S.PDF",
+        "La référence de la puce."
+      ]
+    ],
+    "words": [
+      [
+        "RFID",
+        "identification par ondes radio."
+      ],
+      [
+        "Étiquette passive",
+        "carte sans pile, alimentée par le champ du lecteur."
+      ],
+      [
+        "UID",
+        "numéro d'identification de la carte."
+      ],
+      [
+        "I2C",
+        "liaison à deux fils partagés où chaque puce possède une adresse."
+      ],
+      [
+        "Quartz",
+        "cristal qui vibre à une fréquence très stable."
+      ]
+    ],
+    "summary": "Le lecteur émet un champ magnétique grâce à une antenne en cuivre qui fait le tour de la carte écran. Une carte proche récupère un peu de cette énergie et répond avec son numéro.",
+    "analogy": "Tu éclaires un catadioptre de vélo avec une lampe : il n'a pas de pile, il renvoie ta lumière. La carte RFID fait pareil avec le champ du lecteur, en y glissant son numéro.",
+    "diagram": {
+      "nodes": [
+        [
+          "cpu",
+          "ESP32-S3",
+          0,
+          0
+        ],
+        [
+          "chip",
+          "Lecteur\nWS1850S",
+          1,
+          0
+        ],
+        [
+          "ant",
+          "Antenne",
+          2,
+          0
+        ],
+        [
+          "card",
+          "Carte\nsans pile",
+          2,
+          1.1
+        ],
+        [
+          "uid",
+          "UID",
+          1,
+          1.1
+        ]
+      ],
+      "edges": [
+        [
+          "cpu",
+          "chip",
+          "signal",
+          "Le programme demande une lecture par I2C."
+        ],
+        [
+          "chip",
+          "ant",
+          "energie",
+          "La puce alimente l'antenne à 13,56 MHz."
+        ],
+        [
+          "ant",
+          "card",
+          "energie",
+          "Le champ donne à la carte l'énergie pour répondre."
+        ],
+        [
+          "card",
+          "uid",
+          "geste",
+          "La carte fait varier le champ : c'est son numéro."
+        ],
+        [
+          "uid",
+          "cpu",
+          "signal",
+          "Le lecteur traduit et rend le numéro au programme."
+        ]
+      ]
+    },
+    "example": "Tu poses un badge sur l'écran. Le programme reçoit quatre octets : 04 A3 1F 7C. Il les cherche dans sa liste, trouve « badge de Paul » et affiche « Bonjour Paul ».",
+    "keys": [
+      "La carte n'a pas de pile : le lecteur l'alimente.",
+      "La portée est de quelques centimètres.",
+      "Un UID se copie : il identifie, il ne prouve rien."
+    ],
+    "how": "Le WS1850S produit une onde à 13,56 MHz à partir d'un quartz de 27,12 MHz, divisé par deux. La carte ne génère pas sa propre onde : elle modifie légèrement le champ, et le lecteur détecte ces variations. Le processeur récupère ensuite le numéro par le bus I2C.",
+    "links": [
+      [
+        "Processeur",
+        "SDA G11, SCL G12, IRQ G10, RESET G8, adresse 0x28."
+      ],
+      [
+        "Écran",
+        "Le RESET G8 est partagé."
+      ]
+    ],
+    "limits": [
+      "La portée est de quelques centimètres au plus. Une étiquette plus petite que le Dial peut ne pas être reconnue : M5Stack conseille le format carte bancaire.",
+      "L'émission consomme de l'énergie : active le lecteur seulement au moment utile.",
+      "La FAQ de M5Stack signale un cas où le Wi-Fi ne se connecte plus quand le RFID est actif.",
+      "Côté sécurité, un UID se copie : il identifie, il n'authentifie pas."
+    ],
+    "oral": [
+      "Un UID suffit-il à prouver l'identité d'une personne ?",
+      "Non. L'UID est transmis en clair et certaines cartes permettent de le recopier. Il suffit pour charger un profil de jeu, où une erreur est sans gravité. Pour un contrôle d'accès, il faudrait un échange cryptographique."
+    ],
+    "quiz": [
+      {
+        "question": "D'où vient l'énergie d'une carte RFID passive ?",
+        "answers": [
+          "Du champ magnétique du lecteur",
+          "D'une petite pile cachée dans la carte",
+          "De la lumière captée par l'antenne",
+          "Du réseau Wi-Fi de la pièce"
+        ],
+        "why": "L'antenne de la carte capte une partie du champ."
+      },
+      {
+        "question": "À quelle fréquence travaille le lecteur ?",
+        "answers": [
+          "13,56 MHz",
+          "2,4 GHz",
+          "32 768 Hz",
+          "240 MHz"
+        ],
+        "why": "2,4 GHz est le Wi-Fi, 240 MHz le processeur, 32 768 Hz l'horloge."
+      },
+      {
+        "question": "Un UID permet-il d'authentifier quelqu'un de façon sûre ?",
+        "answers": [
+          "Non, il peut être copié",
+          "Oui, il reste secret",
+          "Oui, il est toujours chiffré",
+          "Oui, si la carte est passive"
+        ],
+        "why": "Identifier n'est pas authentifier."
+      },
+      {
+        "question": "Quel format de carte M5Stack recommande-t-il ?",
+        "answers": [
+          "Carte bancaire",
+          "Pastille de 10 mm",
+          "Porte-clés",
+          "Bague"
+        ],
+        "why": "Une étiquette plus petite que le Dial peut ne pas être lue."
+      }
+    ],
+    "code": {
+      "note": "Choisis une carte dans le panneau « Capteurs ».",
+      "python": "import M5\nfrom M5 import *\nfrom hardware import RFID\n\nM5.begin()\nreader = RFID()\n\nwhile True:\n    M5.update()\n    if reader.is_new_card_present():\n        uid = reader.read_card_uid()\n        if uid:\n            print(\"Carte :\", \" \".join(\"%02X\" % b for b in uid))\n            reader.close()\n",
+      "cpp": "#include <M5Dial.h>\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, true);\n}\n\nvoid loop() {\n  M5Dial.update();\n  auto &reader = M5Dial.Rfid;\n  if (reader.PICC_IsNewCardPresent() && reader.PICC_ReadCardSerial()) {\n    Serial.print(\"Carte :\");\n    for (byte i = 0; i < reader.uid.size; i++) Serial.printf(\" %02X\", reader.uid.uidByte[i]);\n    Serial.println();\n    reader.PICC_HaltA();\n  }\n}\n"
+    }
+  },
+  "buzzer": {
+    "title": "Buzzer",
+    "subtitle": "Le retour sonore",
+    "danger": false,
+    "resources": [
+      [
+        "Bipeur (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Buzzer",
+        "Comment ce petit composant fait du bruit."
+      ],
+      [
+        "Buzzer du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/buzzer",
+        "La fonction officielle."
+      ],
+      [
+        "Transistors (SparkFun)",
+        "anglais",
+        "https://learn.sparkfun.com/tutorials/transistors",
+        "Pourquoi un petit courant peut en commander un grand."
+      ],
+      [
+        "Exemple toneMelody (Arduino)",
+        "anglais",
+        "https://docs.arduino.cc/built-in-examples/digital/toneMelody/",
+        "Une mélodie, note par note."
+      ],
+      [
+        "Schéma du Dial v1.1",
+        "anglais",
+        "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1126/Sch_Dial_v1.1.pdf",
+        "Le plan électrique complet, à ouvrir quand tu veux vérifier un détail."
+      ]
+    ],
+    "words": [
+      [
+        "Fréquence",
+        "nombre de vibrations par seconde, en hertz. Plus elle est élevée, plus le son est aigu."
+      ],
+      [
+        "Transistor",
+        "interrupteur commandé électriquement."
+      ],
+      [
+        "Signal carré",
+        "signal qui alterne entre 0 et 1."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ],
+      [
+        "Tension",
+        "la « pression » électrique, en volts."
+      ]
+    ],
+    "summary": "Le buzzer transforme un signal électrique qui oscille en vibration de l'air. Le programme choisit la fréquence et la durée du son.",
+    "analogy": "Le programme est le doigt qui ouvre un robinet, le transistor est le robinet. Le doigt fournit peu de force, mais il commande un grand débit.",
+    "diagram": {
+      "nodes": [
+        [
+          "cpu",
+          "G3",
+          0,
+          0
+        ],
+        [
+          "tr",
+          "Transistor",
+          1,
+          0
+        ],
+        [
+          "bz",
+          "Buzzer",
+          1,
+          1.1
+        ],
+        [
+          "pow",
+          "3,3 V",
+          0,
+          1.1
+        ],
+        [
+          "ear",
+          "Son",
+          2,
+          1.1
+        ]
+      ],
+      "edges": [
+        [
+          "cpu",
+          "tr",
+          "signal",
+          "G3 oscille entre 0 et 1 : c'est l'ordre."
+        ],
+        [
+          "pow",
+          "bz",
+          "energie",
+          "Le courant du son vient de l'alimentation, pas de G3."
+        ],
+        [
+          "tr",
+          "bz",
+          "energie",
+          "Le transistor laisse passer ou coupe ce courant."
+        ],
+        [
+          "bz",
+          "ear",
+          "geste",
+          "La membrane bouge et pousse l'air."
+        ]
+      ]
+    },
+    "example": "Tu écris tone(4000, 20). G3 oscille 4 000 fois par seconde pendant 20 millisecondes : cela fait 80 vibrations. Tu entends un clic aigu très court, parfait pour confirmer un cran.",
+    "keys": [
+      "Le son vient d'une oscillation : une ligne fixe reste muette.",
+      "La fréquence règle la hauteur du son.",
+      "Une broche commande, le transistor fournit le courant."
+    ],
+    "how": "La broche G3 ne peut pas fournir assez de courant : elle commande donc un transistor, qui laisse passer le courant du buzzer. Un condensateur placé avant le transistor ne transmet que les variations. Si le programme se bloque avec G3 à 1, le buzzer s'arrête donc tout seul. Une diode absorbe la surtension créée à chaque coupure.",
+    "links": [
+      [
+        "Processeur",
+        "G3, à travers une résistance de 470 Ω."
+      ],
+      [
+        "Alimentation",
+        "3,3 V à travers 10 Ω."
+      ]
+    ],
+    "limits": [
+      "Il joue des bips, pas de la voix ni de la musique riche.",
+      "Ce n'est pas un moteur vibrant : le Dial n'a pas de retour haptique.",
+      "En classe ou au bureau, un son à chaque cran devient vite pénible : prévois un mode silencieux."
+    ],
+    "oral": [
+      "À quoi sert le condensateur placé entre G3 et le transistor ?",
+      "Un condensateur bloque le courant continu et laisse passer les variations. Seul un signal qui oscille actionne le transistor. Si le programme se fige avec la broche à 1, le buzzer ne reste donc pas alimenté en permanence."
+    ],
+    "quiz": [
+      {
+        "question": "Quelle broche pilote le buzzer ?",
+        "answers": [
+          "G3",
+          "G9",
+          "G10",
+          "G42"
+        ],
+        "why": "G3, qui est aussi une broche de configuration au démarrage."
+      },
+      {
+        "question": "Pourquoi passer par un transistor ?",
+        "answers": [
+          "Un GPIO fournit trop peu de courant",
+          "Un GPIO ne peut pas produire de signal carré",
+          "Le transistor choisit la fréquence du son",
+          "Le buzzer demande une tension de 36 V"
+        ],
+        "why": "Le GPIO commande, le transistor fait passer le courant."
+      },
+      {
+        "question": "Si l'on augmente la fréquence, le son devient :",
+        "answers": [
+          "Plus aigu",
+          "Plus grave",
+          "Plus long",
+          "Muet"
+        ],
+        "why": "La fréquence détermine la hauteur du son."
+      },
+      {
+        "question": "Le Dial possède-t-il un retour haptique ?",
+        "answers": [
+          "Non, seulement un buzzer et des crans mécaniques",
+          "Oui, un moteur vibrant sous la façade",
+          "Oui, la vitre vibre quand on la touche",
+          "Oui, mais seulement avec une batterie branchée"
+        ],
+        "why": "Le cahier des charges parlait de retour haptique : il faudrait ajouter un module."
+      }
+    ],
+    "code": {
+      "note": "Un son grave, puis un son aigu.",
+      "python": "import M5\nfrom M5 import *\nimport time\n\nM5.begin()\nSpeaker.tone(1000, 150)\ntime.sleep_ms(200)\nSpeaker.tone(4000, 150)\n\nwhile True:\n    M5.update()\n",
+      "cpp": "#include <M5Dial.h>\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n  M5Dial.Speaker.tone(1000, 150);\n  delay(200);\n  M5Dial.Speaker.tone(4000, 150);\n}\n\nvoid loop() {\n  M5Dial.update();\n}\n"
+    }
+  },
+  "rtc": {
+    "title": "Horloge BM8563 (RTC)",
+    "subtitle": "Le temps, même éteint",
+    "danger": false,
+    "resources": [
+      [
+        "Horloge temps réel (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Horloge_temps_r%C3%A9el",
+        "Pourquoi un appareil a une horloge à part."
+      ],
+      [
+        "Horloge à quartz (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Horloge_%C3%A0_quartz",
+        "Comment un cristal compte le temps."
+      ],
+      [
+        "Horloge du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/rtc",
+        "Lire et régler l'heure."
+      ],
+      [
+        "Fiche technique du BM8563",
+        "chinois",
+        "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/BM8563_V1.1_cn.pdf",
+        "La référence de la puce."
+      ]
+    ],
+    "words": [
+      [
+        "RTC",
+        "Real-Time Clock : horloge indépendante qui continue de compter quand le processeur dort."
+      ],
+      [
+        "Quartz",
+        "cristal qui vibre à une fréquence très stable."
+      ],
+      [
+        "I2C",
+        "liaison à deux fils partagés où chaque puce possède une adresse."
+      ]
+    ],
+    "summary": "Cette petite puce compte les secondes. Elle consomme très peu et reste branchée directement sur la batterie : elle connaît l'heure même quand l'appareil est éteint.",
+    "analogy": "C'est la montre au poignet d'une personne qui dort. La personne, le processeur, ne sait plus l'heure. La montre, elle, continue, et peut sonner pour la réveiller.",
+    "diagram": {
+      "nodes": [
+        [
+          "bat",
+          "Batterie",
+          0,
+          0
+        ],
+        [
+          "rtc",
+          "BM8563",
+          1,
+          0
+        ],
+        [
+          "q",
+          "Quartz",
+          2,
+          0
+        ],
+        [
+          "hold",
+          "Circuit de\nmaintien",
+          0,
+          1.1
+        ],
+        [
+          "cpu",
+          "ESP32-S3",
+          1,
+          1.1
+        ]
+      ],
+      "edges": [
+        [
+          "bat",
+          "rtc",
+          "energie",
+          "La batterie l'alimente même Dial éteint."
+        ],
+        [
+          "q",
+          "rtc",
+          "geste",
+          "Le cristal donne le rythme : 32 768 battements par seconde."
+        ],
+        [
+          "rtc",
+          "hold",
+          "signal",
+          "L'alarme peut rallumer l'appareil."
+        ],
+        [
+          "rtc",
+          "cpu",
+          "signal",
+          "Le programme demande l'heure par I2C."
+        ]
+      ]
+    },
+    "example": "Tu règles l'heure à midi et tu éteins le Dial, batterie branchée. Le lendemain à midi, tu le rallumes : il affiche midi, à une ou deux secondes près.",
+    "keys": [
+      "L'horloge compte seule, sans le processeur.",
+      "Sans batterie ni USB, elle perd l'heure.",
+      "Son alarme peut rallumer le Dial."
+    ],
+    "how": "Le quartz vibre 32 768 fois par seconde. Ce nombre est une puissance de 2 (2 puissance 15) : en divisant quinze fois par deux, on obtient exactement une impulsion par seconde. La puce peut aussi déclencher une alarme sur sa broche INT, qui rallume l'appareil.",
+    "links": [
+      [
+        "Processeur",
+        "SDA G11, SCL G12, adresse 0x51."
+      ],
+      [
+        "Circuit de maintien",
+        "La sortie INT peut fermer l'interrupteur de la batterie."
+      ]
+    ],
+    "limits": [
+      "Sans batterie, elle perd l'heure dès que tu débranches le Dial.",
+      "À 20 ppm d'écart, la dérive peut atteindre environ 1,7 seconde par jour.",
+      "Elle ne connaît ni le fuseau horaire ni l'heure d'été : c'est au programme de les gérer."
+    ],
+    "oral": [
+      "Pourquoi le quartz de l'horloge vibre-t-il à 32 768 Hz ?",
+      "Parce que 32 768 vaut 2 puissance 15. Un compteur binaire qui divise quinze fois par deux donne exactement une impulsion par seconde, avec un circuit très simple et peu gourmand."
+    ],
+    "quiz": [
+      {
+        "question": "Pourquoi 32 768 Hz ?",
+        "answers": [
+          "C'est 2 puissance 15, facile à diviser en secondes",
+          "C'est la fréquence du Wi-Fi",
+          "C'est la vitesse maximale",
+          "C'est la fréquence audible"
+        ],
+        "why": "Quinze divisions par deux donnent 1 Hz."
+      },
+      {
+        "question": "Que devient l'heure si tu débranches le Dial sans batterie ?",
+        "answers": [
+          "Elle est perdue",
+          "Elle est gardée dix ans",
+          "Elle passe en flash",
+          "Elle vient du RFID"
+        ],
+        "why": "L'horloge est alimentée par la ligne batterie."
+      },
+      {
+        "question": "Que peut faire la broche INT de l'horloge ?",
+        "answers": [
+          "Rallumer l'appareil sur batterie",
+          "Déclencher la charge de la batterie",
+          "Transmettre l'heure au processeur bit par bit",
+          "Réinitialiser le tactile et l'écran"
+        ],
+        "why": "Elle agit sur l'interrupteur Q3, comme WAKE."
+      },
+      {
+        "question": "Quelle est l'adresse I2C de l'horloge ?",
+        "answers": [
+          "0x51",
+          "0x38",
+          "0x28",
+          "0x13"
+        ],
+        "why": "0x51."
+      }
+    ],
+    "code": {
+      "note": "Affiche l'heure chaque seconde.",
+      "python": "import M5\nfrom M5 import *\nfrom hardware import RTC\nimport time\n\nM5.begin()\nclock = RTC()\n\nwhile True:\n    M5.update()\n    now = clock.local_datetime()\n    print(\"%02d:%02d:%02d\" % (now[4], now[5], now[6]))\n    time.sleep(1)\n",
+      "cpp": "#include <M5Dial.h>\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n}\n\nvoid loop() {\n  M5Dial.update();\n  auto now = M5Dial.Rtc.getTime();\n  Serial.printf(\"%02d:%02d:%02d\\n\", now.hours, now.minutes, now.seconds);\n  delay(1000);\n}\n"
+    }
+  },
+  "entree": {
+    "title": "Entrées USB-C et bornier 6-36 V",
+    "subtitle": "Par où entre l'énergie",
+    "danger": true,
+    "resources": [
+      [
+        "USB Type-C (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/USB-C",
+        "Le connecteur et ses usages."
+      ],
+      [
+        "Convertisseur Buck (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Convertisseur_Buck",
+        "Comment on abaisse une tension sans gaspiller."
+      ],
+      [
+        "Page officielle du Dial v1.1",
+        "anglais",
+        "https://docs.m5stack.com/en/core/Dial_v1.1",
+        "Le tableau des broches et la section sur l'alimentation."
+      ],
+      [
+        "Schéma du Dial v1.1",
+        "anglais",
+        "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1126/Sch_Dial_v1.1.pdf",
+        "Le plan électrique complet, à ouvrir quand tu veux vérifier un détail."
+      ]
+    ],
+    "words": [
+      [
+        "Tension",
+        "la « pression » électrique, en volts."
+      ],
+      [
+        "Convertisseur abaisseur",
+        "circuit qui réduit une tension avec peu de pertes, en découpant le courant."
+      ],
+      [
+        "Diode Schottky",
+        "diode rapide qui perd peu de tension."
+      ]
+    ],
+    "summary": "Le Dial accepte deux sources externes : 5 V par l'USB-C, ou 6 à 36 V par le bornier vert. Dans les deux cas, le circuit obtient une tension interne d'environ 5 V.",
+    "analogy": "La tension est comme la pression de l'eau. Le bornier accepte une forte pression, et le convertisseur est le réducteur qui protège la maison.",
+    "diagram": {
+      "nodes": [
+        [
+          "term",
+          "Bornier\n6 à 36 V",
+          0,
+          0
+        ],
+        [
+          "usb",
+          "USB-C\n5 V",
+          2,
+          0
+        ],
+        [
+          "buck",
+          "ME3116",
+          0,
+          1
+        ],
+        [
+          "five",
+          "5 V interne",
+          1,
+          1
+        ],
+        [
+          "pc",
+          "Ordinateur",
+          2,
+          1
+        ],
+        [
+          "chg",
+          "Chargeur",
+          0,
+          2
+        ],
+        [
+          "stamp",
+          "Stamp",
+          2,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "term",
+          "buck",
+          "energie",
+          "La tension élevée entre par le bornier."
+        ],
+        [
+          "buck",
+          "five",
+          "energie",
+          "Le ME3116 la réduit à environ 5 V."
+        ],
+        [
+          "usb",
+          "five",
+          "energie",
+          "L'USB apporte directement du 5 V."
+        ],
+        [
+          "pc",
+          "usb",
+          "signal",
+          "L'ordinateur envoie ton programme par le même câble."
+        ],
+        [
+          "five",
+          "chg",
+          "energie",
+          "Le 5 V recharge la batterie."
+        ],
+        [
+          "five",
+          "stamp",
+          "energie",
+          "Il alimente aussi le Stamp."
+        ]
+      ]
+    },
+    "example": "Dans un atelier, tu as une alimentation de 12 V continus. Tu relies le + et le - au bornier : le ME3116 donne environ 5 V et le Dial démarre. Sur ton bureau, un câble USB-C fait le même travail.",
+    "keys": [
+      "Deux entrées, un même résultat : environ 5 V à l'intérieur.",
+      "Seul l'USB-C permet de programmer.",
+      "Le bornier reçoit du courant continu, jamais le secteur."
+    ],
+    "how": "Le ME3116 hache la tension d'entrée très rapidement, puis une bobine et des condensateurs la lissent autour de 5 V. Une diode en entrée protège contre une inversion des fils, une autre limite les surtensions. Côté USB, un fusible réarmable limite le courant à environ 1 A.",
+    "links": [
+      [
+        "Bornier",
+        "Le + et le - sont gravés sur le boîtier."
+      ],
+      [
+        "Chargeur",
+        "Le 5 V interne alimente le TP4057."
+      ],
+      [
+        "Stamp",
+        "Le 5 V arrive sur sa broche 5V."
+      ]
+    ],
+    "limits": [
+      "Le bornier n'accepte que du courant continu, entre 6 et 36 V : jamais le secteur.",
+      "Un câble USB « charge seule » alimente le Dial mais ne permet pas de le programmer.",
+      "En veille sur USB, l'appareil consomme encore 6,84 mA."
+    ],
+    "oral": [
+      "Pourquoi utiliser un convertisseur à découpage plutôt qu'une simple résistance pour passer de 24 V à 5 V ?",
+      "Une résistance transformerait la différence en chaleur et sa tension de sortie changerait avec la consommation. Le convertisseur découpe l'énergie, la stocke dans une bobine et régule la sortie : il chauffe peu et la tension reste stable."
+    ],
+    "quiz": [
+      {
+        "question": "Quelle plage accepte le bornier vert ?",
+        "answers": [
+          "6 à 36 V continus",
+          "3,3 V",
+          "230 V alternatifs",
+          "0 à 5 V"
+        ],
+        "why": "Uniquement du courant continu, dans cette plage."
+      },
+      {
+        "question": "Le PC alimente le Dial mais ne le voit pas. Première piste ?",
+        "answers": [
+          "Câble USB sans fils de données",
+          "La batterie du Dial est vide",
+          "L'adresse I2C du Dial est fausse",
+          "Le bornier vert n'est pas alimenté"
+        ],
+        "why": "Un câble « charge seule » est la cause classique."
+      },
+      {
+        "question": "Quel avantage offre un convertisseur à découpage ?",
+        "answers": [
+          "Peu de pertes en chaleur",
+          "Il fonctionne sans bobine ni condensateur",
+          "Il accepte le courant alternatif",
+          "Il donne toujours plus que la tension d'entrée"
+        ],
+        "why": "Il transfère l'énergie par paquets au lieu de la dissiper."
+      },
+      {
+        "question": "À quoi sert la diode en entrée du bornier ?",
+        "answers": [
+          "Protéger contre une inversion des fils",
+          "Transformer le courant alternatif en continu",
+          "Mesurer la tension d'entrée",
+          "Abaisser la tension à 5 V"
+        ],
+        "why": "Le courant ne passe que dans un sens."
+      }
+    ],
+    "code": null
+  },
+  "batterie": {
+    "title": "Batterie et chargeur TP4057",
+    "subtitle": "L'autonomie, à manipuler avec soin",
+    "danger": true,
+    "resources": [
+      [
+        "Accumulateur lithium-ion (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Accumulateur_lithium-ion",
+        "Le fonctionnement et les dangers."
+      ],
+      [
+        "Li-Ion & LiPoly Batteries (Adafruit)",
+        "anglais",
+        "https://learn.adafruit.com/li-ion-and-lipoly-batteries",
+        "Le guide à lire avant tout achat."
+      ],
+      [
+        "How to Use a Multimeter (SparkFun)",
+        "anglais",
+        "https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter",
+        "Pour vérifier la polarité."
+      ],
+      [
+        "Discussion sur la prise batterie",
+        "anglais",
+        "https://github.com/m5stack/M5Dial/issues/14",
+        "Le connecteur, vu par des utilisateurs."
+      ],
+      [
+        "Discussion sur la mesure de batterie",
+        "anglais",
+        "https://community.m5stack.com/topic/5912/m5dial-battery-status/3",
+        "Pourquoi le Dial ne connaît pas son niveau."
+      ]
+    ],
+    "words": [
+      [
+        "LiPo 1S",
+        "un seul élément lithium : 3,7 V en moyenne, 4,2 V plein."
+      ],
+      [
+        "mAh",
+        "quantité d'électricité : 500 mAh fournissent 100 mA pendant environ 5 heures."
+      ],
+      [
+        "Polarité",
+        "sens du + et du -."
+      ],
+      [
+        "Tension",
+        "la « pression » électrique, en volts."
+      ]
+    ],
+    "summary": "Le Dial est livré sans batterie. Une prise se cache sous le Stamp. Quand l'USB est branché, le TP4057 recharge la batterie en respectant les limites du lithium.",
+    "analogy": "On remplit un verre d'eau : vite au début, puis goutte à goutte près du bord. Le chargeur fait pareil, car une batterie au lithium ne supporte pas de déborder.",
+    "diagram": {
+      "nodes": [
+        [
+          "five",
+          "5 V",
+          0,
+          0
+        ],
+        [
+          "chg",
+          "TP4057",
+          1,
+          0
+        ],
+        [
+          "bat",
+          "LiPo\n3,7 V",
+          2,
+          0
+        ],
+        [
+          "rtc",
+          "Horloge",
+          1,
+          1.1
+        ],
+        [
+          "hold",
+          "Circuit de\nmaintien",
+          2,
+          1.1
+        ]
+      ],
+      "edges": [
+        [
+          "five",
+          "chg",
+          "energie",
+          "Le 5 V externe alimente le chargeur."
+        ],
+        [
+          "chg",
+          "bat",
+          "energie",
+          "Il charge jusqu'à 4,2 V, puis s'arrête."
+        ],
+        [
+          "bat",
+          "rtc",
+          "energie",
+          "L'horloge est nourrie en permanence."
+        ],
+        [
+          "bat",
+          "hold",
+          "energie",
+          "Le reste passe par l'interrupteur électronique."
+        ]
+      ]
+    },
+    "example": "Ta batterie fait 500 mAh et le chargeur donne environ 100 mA. 500 ÷ 100 = 5 heures. En réalité il faut un peu plus, car la fin de la charge ralentit.",
+    "keys": [
+      "Le Dial est livré sans batterie.",
+      "Vérifie toujours le + et le - au multimètre avant de brancher.",
+      "Aucune broche ne mesure le niveau de la batterie."
+    ],
+    "how": "Le TP4057 charge à courant constant, puis à tension constante jusqu'à 4,2 V. Une résistance fixe le courant : le schéma v1.1 montre 10 kΩ, ce qui correspond à environ 100 mA. Une batterie de 500 mAh demande donc plus de 5 heures.",
+    "links": [
+      [
+        "Prise 1,25 mm, 2 broches",
+        "Broche 1 : +, broche 2 : masse, d'après le schéma."
+      ],
+      [
+        "Horloge",
+        "Elle est alimentée directement par la batterie."
+      ]
+    ],
+    "limits": [
+      "DANGER : les fabricants ne placent pas tous le fil rouge du même côté. Vérifie la polarité au multimètre avant de brancher. Une inversion peut détruire la carte ou enflammer la batterie.",
+      "Le schéma ne montre aucune protection de la batterie : choisis un modèle avec circuit de protection intégré, qui accepte au moins 110 mA en charge.",
+      "Aucune broche ne mesure la batterie : le programme ne peut pas afficher un pourcentage réel, seulement une estimation.",
+      "Ne perce, ne plie et n'écrase jamais un élément lithium."
+    ],
+    "oral": [
+      "Pourquoi ton compteur ne peut-il pas afficher le pourcentage exact de batterie ?",
+      "Le schéma ne relie la tension de la batterie à aucune entrée de mesure du processeur, et il n'y a pas de jauge. Je peux seulement estimer le temps restant à partir de l'usage, ou modifier la carte pour ajouter un pont diviseur vers une entrée analogique."
+    ],
+    "quiz": [
+      {
+        "question": "Que fais-tu avant de brancher une batterie ?",
+        "answers": [
+          "Je vérifie la polarité au multimètre",
+          "Je relie d'abord le fil rouge à la broche 1",
+          "Je me fie à la couleur des fils",
+          "Je branche l'USB pour protéger la carte"
+        ],
+        "why": "Le sens des fils varie selon les fabricants. Une inversion est dangereuse."
+      },
+      {
+        "question": "Avec 100 mA, une batterie de 500 mAh se recharge en :",
+        "answers": [
+          "Plus de 5 heures",
+          "Environ 30 minutes",
+          "Exactement 1 heure",
+          "Environ 2 heures"
+        ],
+        "why": "500 / 100 = 5 heures, plus la phase finale à tension constante."
+      },
+      {
+        "question": "Le programme peut-il lire le pourcentage réel de batterie ?",
+        "answers": [
+          "Non, aucune broche ne la mesure",
+          "Oui, par une mesure sur G9",
+          "Oui, en interrogeant le TP4057 par I2C",
+          "Oui, en interrogeant l'horloge"
+        ],
+        "why": "C'est une limite matérielle du Dial."
+      },
+      {
+        "question": "Quel type de batterie convient ?",
+        "answers": [
+          "Un seul élément lithium 3,7 V protégé",
+          "Deux éléments lithium en série (7,4 V)",
+          "Une pile alcaline 9 V non rechargeable",
+          "Trois éléments NiMH, soit 3,6 V"
+        ],
+        "why": "Le TP4057 est conçu pour un seul élément."
+      }
+    ],
+    "code": null
+  },
+  "hold": {
+    "title": "Circuit de maintien (HOLD)",
+    "subtitle": "L'interrupteur invisible",
+    "danger": false,
+    "resources": [
+      [
+        "MOSFET (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Transistor_%C3%A0_effet_de_champ_%C3%A0_grille_m%C3%A9tal-oxyde",
+        "Le transistor utilisé comme interrupteur."
+      ],
+      [
+        "Réveil du Dial en Arduino",
+        "anglais",
+        "https://docs.m5stack.com/en/arduino/m5dial/wakeup",
+        "Éteindre l'appareil et le rallumer par l'horloge."
+      ],
+      [
+        "Page officielle du Dial v1.1",
+        "anglais",
+        "https://docs.m5stack.com/en/core/Dial_v1.1",
+        "Le tableau des broches et la section sur l'alimentation."
+      ],
+      [
+        "Schéma du Dial v1.1",
+        "anglais",
+        "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1126/Sch_Dial_v1.1.pdf",
+        "Le plan électrique complet, à ouvrir quand tu veux vérifier un détail."
+      ]
+    ],
+    "words": [
+      [
+        "MOSFET",
+        "transistor utilisé ici comme interrupteur commandé par une tension."
+      ],
+      [
+        "Maintien",
+        "fait de garder un interrupteur fermé après que le doigt a lâché le bouton."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ],
+      [
+        "Flash",
+        "mémoire qui garde le programme et les sauvegardes sans courant."
+      ],
+      [
+        "Transistor",
+        "interrupteur commandé électriquement."
+      ]
+    ],
+    "summary": "Sur batterie, le Dial possède un interrupteur électronique. WAKE le ferme un instant ; le programme doit prendre le relais tout de suite en mettant HOLD (G46) à 1. Les fonctions M5Dial.begin() et M5.begin() le font pour toi. Sinon, l'appareil s'éteint dès que tu relâches.",
+    "analogy": "Une porte à ressort se referme dès que tu la lâches. WAKE la pousse un instant. Pour qu'elle reste ouverte, quelqu'un à l'intérieur doit la tenir : c'est le programme, avec HOLD.",
+    "diagram": {
+      "nodes": [
+        [
+          "wake",
+          "WAKE",
+          0,
+          0
+        ],
+        [
+          "alarm",
+          "Alarme",
+          1,
+          0
+        ],
+        [
+          "bat",
+          "Batterie",
+          2,
+          0
+        ],
+        [
+          "q3",
+          "Interrupteur\nQ3",
+          1,
+          1
+        ],
+        [
+          "cpu",
+          "ESP32-S3",
+          1,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "wake",
+          "q3",
+          "signal",
+          "Ton appui ferme l'interrupteur un instant."
+        ],
+        [
+          "alarm",
+          "q3",
+          "signal",
+          "L'horloge peut faire la même chose."
+        ],
+        [
+          "bat",
+          "q3",
+          "energie",
+          "Le courant de la batterie attend ici."
+        ],
+        [
+          "q3",
+          "cpu",
+          "energie",
+          "Interrupteur fermé : le programme démarre."
+        ],
+        [
+          "cpu",
+          "q3",
+          "signal",
+          "HOLD (G46) à 1 : le programme le garde fermé."
+        ]
+      ]
+    },
+    "example": "Sur batterie, tu appuies sur WAKE. Le Dial s'allume et M5.begin() met HOLD à 1. Tu lâches : il reste allumé. Plus tard, le programme appelle powerOff(), HOLD passe à 0 et tout s'éteint. Il ne consomme plus qu'environ 6 µA.",
+    "keys": [
+      "WAKE allume, HOLD maintient.",
+      "M5Dial.begin() et M5.begin() mettent HOLD à 1 pour toi.",
+      "Sauvegarde en flash avant de mettre HOLD à 0."
+    ],
+    "how": "Une résistance garde le transistor Q3 ouvert. Trois signaux peuvent le fermer : WAKE, l'alarme de l'horloge ou HOLD, à travers des diodes qui les séparent. Q2 est un second transistor : quand un 5 V externe est présent, il déconnecte la batterie du circuit pour que l'appareil consomme sur l'USB pendant la charge.",
+    "links": [
+      [
+        "Processeur",
+        "HOLD sur G46."
+      ],
+      [
+        "Horloge",
+        "INT."
+      ],
+      [
+        "Bouton",
+        "WAKE."
+      ]
+    ],
+    "limits": [
+      "G46 est aussi lue au démarrage : une résistance la maintient à 0, il ne faut pas la contrarier.",
+      "Couper HOLD efface la SRAM : il faut sauvegarder les données en flash avant.",
+      "Sur USB, mettre HOLD à 0 n'éteint pas le Stamp : teste toujours l'extinction sur batterie."
+    ],
+    "oral": [
+      "Raconte ce qui se passe entre l'appui sur WAKE et l'affichage à l'écran, sur batterie.",
+      "J'appuie : WAKE ferme Q3, la batterie alimente les convertisseurs et le 3,3 V apparaît. L'ESP32 démarre et son premier travail est de mettre HOLD à 1 : c'est M5Dial.begin(), ou M5.begin() en MicroPython, qui le fait. Je relâche, mais HOLD garde Q3 fermé. Le programme relit alors la partie en flash et l'affiche."
+    ],
+    "quiz": [
+      {
+        "question": "Que doit faire le programme en premier, sur batterie ?",
+        "answers": [
+          "Mettre G46 à 1",
+          "Allumer le Wi-Fi",
+          "Lire le RFID",
+          "Jouer un son"
+        ],
+        "why": "Sinon l'appareil s'éteint quand on relâche WAKE."
+      },
+      {
+        "question": "Que faut-il faire avant de mettre HOLD à 0 ?",
+        "answers": [
+          "Sauvegarder les données en flash",
+          "Redémarrer l'écran avec G8",
+          "Couper le rétroéclairage avec G9",
+          "Remettre l'horloge à zéro"
+        ],
+        "why": "La SRAM s'efface quand le courant est coupé."
+      },
+      {
+        "question": "Quels signaux peuvent allumer le Dial sur batterie ?",
+        "answers": [
+          "WAKE et l'alarme de l'horloge",
+          "La bague et l'écran tactile",
+          "Une carte RFID ou le buzzer",
+          "HOLD seul, processeur éteint"
+        ],
+        "why": "HOLD prend ensuite le relais : il ne peut pas allumer un processeur éteint."
+      },
+      {
+        "question": "Pourquoi tester l'extinction sans USB ?",
+        "answers": [
+          "Sur USB, le Stamp reste alimenté",
+          "L'USB efface HOLD",
+          "L'USB abîme la batterie",
+          "L'écran ne marche que sur batterie"
+        ],
+        "why": "Le 5 V de l'USB arrive directement au Stamp."
+      }
+    ],
+    "code": {
+      "note": "Débranche l'USB, branche la batterie, maintiens WAKE : le Dial s'éteint seul après 3 secondes.",
+      "python": "import M5\nfrom M5 import *\nimport time\n\nM5.begin()\n# M5.begin() vient de mettre HOLD à 1\nstart = time.ticks_ms()\n\nwhile True:\n    M5.update()\n    if time.ticks_diff(time.ticks_ms(), start) > 3000:\n        print(\"Extinction\")\n        Power.powerOff()  # met HOLD à 0\n        start = time.ticks_ms()\n",
+      "cpp": "#include <M5Dial.h>\n\nuint32_t start = 0;\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n  // M5Dial.begin() vient de mettre HOLD à 1\n  start = millis();\n}\n\nvoid loop() {\n  M5Dial.update();\n  if (millis() - start > 3000) {\n    Serial.println(\"Extinction\");\n    M5Dial.Power.powerOff();  // met HOLD à 0\n    start = millis();\n  }\n}\n"
+    }
+  },
+  "conv": {
+    "title": "Convertisseurs SY8089 et SY7088",
+    "subtitle": "3,3 V et 5 V à partir de la batterie",
+    "danger": false,
+    "resources": [
+      [
+        "Convertisseur Buck (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Convertisseur_Buck",
+        "Abaisser une tension."
+      ],
+      [
+        "Convertisseur Boost (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Convertisseur_Boost",
+        "Élever une tension."
+      ],
+      [
+        "Schéma du Dial v1.1",
+        "anglais",
+        "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1126/Sch_Dial_v1.1.pdf",
+        "Le plan électrique complet, à ouvrir quand tu veux vérifier un détail."
+      ]
+    ],
+    "words": [
+      [
+        "Abaisseur (buck)",
+        "donne une tension plus basse que l'entrée."
+      ],
+      [
+        "Élévateur (boost)",
+        "donne une tension plus haute que l'entrée."
+      ],
+      [
+        "Bobine",
+        "composant qui stocke de l'énergie sous forme magnétique."
+      ],
+      [
+        "Tension",
+        "la « pression » électrique, en volts."
+      ]
+    ],
+    "summary": "La batterie varie de 4,2 V à environ 3 V. Or les puces veulent 3,3 V et les ports 5 V. Le SY8089 abaisse, le SY7088 élève.",
+    "analogy": "Une balançoire monte haut grâce à de petites poussées régulières. Le convertisseur donne à la bobine de petites poussées d'énergie, des milliers de fois par seconde, et règle leur durée.",
+    "diagram": {
+      "nodes": [
+        [
+          "bat",
+          "Batterie\n3 à 4,2 V",
+          1,
+          0
+        ],
+        [
+          "buck",
+          "SY8089\nabaisse",
+          0,
+          1
+        ],
+        [
+          "boost",
+          "SY7088\nélève",
+          2,
+          1
+        ],
+        [
+          "three",
+          "3,3 V\npuces",
+          0,
+          2
+        ],
+        [
+          "five",
+          "5 V\nports A, B",
+          2,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "bat",
+          "buck",
+          "energie",
+          "La tension de départ change sans cesse."
+        ],
+        [
+          "bat",
+          "boost",
+          "energie",
+          "La même batterie sert aux deux circuits."
+        ],
+        [
+          "buck",
+          "three",
+          "energie",
+          "Sortie stable pour le Stamp, l'écran et les capteurs."
+        ],
+        [
+          "boost",
+          "five",
+          "energie",
+          "Sortie plus haute que l'entrée, pour les modules."
+        ]
+      ]
+    },
+    "example": "Ta batterie est à 3,7 V. Le SY8089 en tire 3,3 V pour l'écran, le SY7088 en tire 5 V pour un module sur le port A. Une heure plus tard, elle est à 3,5 V : les deux sorties n'ont pas bougé.",
+    "keys": [
+      "Abaisser et élever sont deux circuits différents.",
+      "La sortie reste stable quand la batterie baisse.",
+      "Les broches de l'ESP32-S3 n'acceptent que 3,3 V, jamais 5 V."
+    ],
+    "how": "Chaque convertisseur ouvre et ferme un interrupteur très vite. La bobine stocke l'énergie puis la rend. Deux résistances ramènent une fraction de la sortie vers la puce, qui corrige en permanence. Pour le 5 V, le schéma donne 1,2 × (150 / 47 + 1), soit environ 5,03 V avant une diode.",
+    "links": [
+      [
+        "3,3 V",
+        "Stamp, écran, tactile, RFID, buzzer."
+      ],
+      [
+        "5 V",
+        "Ports A et B."
+      ]
+    ],
+    "limits": [
+      "Un abaisseur ne peut pas élever : sous environ 3,3 V de batterie, la sortie baisse et l'ESP32 peut redémarrer.",
+      "Ils consomment même au repos, et la LED rouge aussi : endormir la puce ne suffit pas, il faut couper HOLD.",
+      "L'ESP32 n'accepte que 3,3 V sur ses broches : ne renvoie jamais le 5 V d'un port vers un GPIO."
+    ],
+    "oral": [
+      "Pourquoi faut-il à la fois un abaisseur et un élévateur ?",
+      "La batterie se trouve entre les deux tensions voulues. Les puces demandent 3,3 V, en dessous de la batterie, donc il faut abaisser. Les accessoires des ports demandent 5 V, au-dessus, donc il faut élever."
+    ],
+    "quiz": [
+      {
+        "question": "Quel composant produit le 5 V des ports à partir de la batterie ?",
+        "answers": [
+          "SY7088, élévateur",
+          "SY8089, abaisseur",
+          "TP4057",
+          "BM8563"
+        ],
+        "why": "5 V est au-dessus de la batterie : il faut élever."
+      },
+      {
+        "question": "Quelle tension maximale un GPIO de l'ESP32-S3 attend-il en fonctionnement normal ?",
+        "answers": [
+          "3,3 V",
+          "5 V",
+          "12 V",
+          "36 V"
+        ],
+        "why": "Un signal 5 V peut endommager la broche."
+      },
+      {
+        "question": "Pourquoi endormir l'ESP32 ne suffit-il pas pour économiser la batterie ?",
+        "answers": [
+          "Les convertisseurs et la LED consomment encore",
+          "L'ESP32 consomme davantage quand il dort",
+          "La batterie se recharge pendant la veille",
+          "L'horloge réveille l'ESP32 chaque seconde"
+        ],
+        "why": "Il faut couper HOLD pour ouvrir l'interrupteur principal."
+      },
+      {
+        "question": "À quoi sert la bobine d'un convertisseur ?",
+        "answers": [
+          "Stocker puis rendre l'énergie",
+          "Mesurer le courant de sortie",
+          "Protéger contre une inversion des fils",
+          "Capter l'énergie du lecteur RFID"
+        ],
+        "why": "Elle lisse les paquets d'énergie."
+      }
+    ],
+    "code": null
+  },
+  "ports": {
+    "title": "Ports A et B",
+    "subtitle": "Les extensions",
+    "danger": false,
+    "resources": [
+      [
+        "I2C (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/I2C",
+        "Le langage du port A."
+      ],
+      [
+        "I2C (SparkFun)",
+        "anglais",
+        "https://learn.sparkfun.com/tutorials/i2c",
+        "Le même sujet, avec des chronogrammes."
+      ],
+      [
+        "Module ENV III",
+        "anglais",
+        "https://docs.m5stack.com/en/unit/envIII",
+        "Un module pour le port A."
+      ],
+      [
+        "Module Angle",
+        "anglais",
+        "https://docs.m5stack.com/en/unit/angle",
+        "Un module pour le port B."
+      ],
+      [
+        "Page officielle du Dial v1.1",
+        "anglais",
+        "https://docs.m5stack.com/en/core/Dial_v1.1",
+        "Le tableau des broches et la section sur l'alimentation."
+      ]
+    ],
+    "words": [
+      [
+        "Grove (HY2.0-4P)",
+        "connecteur à quatre fils : masse, 5 V et deux signaux."
+      ],
+      [
+        "Bus externe",
+        "liaison séparée de celle des composants internes."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ],
+      [
+        "I2C",
+        "liaison à deux fils partagés où chaque puce possède une adresse."
+      ],
+      [
+        "Tension",
+        "la « pression » électrique, en volts."
+      ]
+    ],
+    "summary": "Ces deux prises permettent d'ajouter des modules sans soudure. Le port A, rouge, est prévu pour l'I2C. Le port B, noir, est prévu pour des signaux simples.",
+    "analogy": "Le port A est une salle de classe : le professeur appelle un élève par son nom, l'adresse. Le port B est un simple fil entre deux boîtes de conserve : une seule chose au bout, pas besoin de nom.",
+    "diagram": {
+      "nodes": [
+        [
+          "pow",
+          "5 V",
+          0,
+          0
+        ],
+        [
+          "cpu",
+          "ESP32-S3",
+          1.5,
+          0
+        ],
+        [
+          "a",
+          "Port A\nrouge",
+          0.5,
+          1
+        ],
+        [
+          "b",
+          "Port B\nnoir",
+          2,
+          1
+        ],
+        [
+          "env",
+          "Module\nI2C",
+          0.5,
+          2
+        ],
+        [
+          "ang",
+          "Module\nsimple",
+          2,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "pow",
+          "a",
+          "energie",
+          "Les deux ports fournissent du 5 V."
+        ],
+        [
+          "cpu",
+          "a",
+          "signal",
+          "Port A : G13 et G15 forment un bus I2C."
+        ],
+        [
+          "cpu",
+          "b",
+          "signal",
+          "Port B : G2 et G1, deux fils indépendants."
+        ],
+        [
+          "a",
+          "env",
+          "signal",
+          "Chaque module du bus répond à son adresse."
+        ],
+        [
+          "ang",
+          "b",
+          "signal",
+          "Un module simple renvoie une tension."
+        ]
+      ]
+    },
+    "example": "Tu branches un module Angle sur le port B et tu mets son bouton à mi-course. La broche G1 reçoit la moitié de 3,3 V, soit 1,65 V. Le programme lit cette tension et en déduit la position.",
+    "keys": [
+      "Port A rouge : I2C, avec des adresses.",
+      "Port B noir : signaux simples, sans adresse.",
+      "L'alimentation est en 5 V, mais les signaux restent en 3,3 V."
+    ],
+    "how": "Le port A utilise G13 (SDA) et G15 (SCL). Ce bus est distinct du bus interne : un module externe en panne ne bloque donc pas l'écran tactile. Le port B relie G2 et G1.",
+    "links": [
+      [
+        "Port A",
+        "Noir : masse, rouge : 5 V, jaune : G13, blanc : G15."
+      ],
+      [
+        "Port B",
+        "Noir : masse, rouge : 5 V, jaune : G2, blanc : G1."
+      ]
+    ],
+    "limits": [
+      "L'alimentation est en 5 V, mais les signaux doivent rester en 3,3 V.",
+      "Un accessoire vide la batterie plus vite.",
+      "Un moteur ne se branche jamais directement sur un GPIO : il demande trop de courant."
+    ],
+    "oral": [
+      "Quel est l'avantage d'un bus I2C séparé pour le port A ?",
+      "Si un module externe bloque ses fils ou utilise une adresse déjà prise, seul le port A est touché. Le tactile, l'horloge et le RFID, sur le bus interne, continuent de fonctionner."
+    ],
+    "quiz": [
+      {
+        "question": "Quelles broches utilise le port A ?",
+        "answers": [
+          "G13 et G15",
+          "G11 et G12",
+          "G40 et G41",
+          "G1 et G2"
+        ],
+        "why": "G11 et G12 sont le bus interne, G1 et G2 le port B."
+      },
+      {
+        "question": "Peut-on brancher un moteur directement sur un GPIO ?",
+        "answers": [
+          "Non, il demande trop de courant",
+          "Oui, à condition d'utiliser le port B",
+          "Oui, si le moteur accepte du 3,3 V",
+          "Oui, avec une simple résistance de tirage"
+        ],
+        "why": "Il faut un module avec transistor."
+      },
+      {
+        "question": "De quelle couleur est le port A ?",
+        "answers": [
+          "Rouge",
+          "Noir",
+          "Vert",
+          "Bleu"
+        ],
+        "why": "Le port A est rouge, le port B noir, le bornier vert."
+      },
+      {
+        "question": "Que contient un câble Grove ?",
+        "answers": [
+          "Masse, 5 V et deux signaux",
+          "Quatre signaux de données",
+          "Deux masses et deux alimentations 5 V",
+          "Masse, 3,3 V et deux lignes USB"
+        ],
+        "why": "Dans l'ordre : noir, rouge, jaune, blanc."
+      }
+    ],
+    "code": {
+      "note": "Choisis « Module Angle » sur le port B, puis déplace son curseur.",
+      "python": "import M5\nfrom M5 import *\nfrom unit import AngleUnit\nimport time\n\nM5.begin()\nangle = AngleUnit((1, 2))  # port B : signal sur G1\n\nwhile True:\n    M5.update()\n    print(\"%.2f V\" % angle.get_voltage())\n    time.sleep_ms(500)\n",
+      "cpp": "#include <M5Dial.h>\n\nvoid setup() {\n  auto cfg = M5.config();\n  M5Dial.begin(cfg, true, false);\n}\n\nvoid loop() {\n  M5Dial.update();\n  Serial.printf(\"%.2f V\\n\", analogReadMilliVolts(1) / 1000.0);  // port B : signal sur G1\n  delay(500);\n}\n"
+    }
+  },
+  "meca": {
+    "title": "Boîtier et mécanique",
+    "subtitle": "Ce qui tient et ce qui bouge",
+    "danger": false,
+    "resources": [
+      [
+        "Un Dial démonté par un utilisateur",
+        "anglais",
+        "https://forum.v1e.com/t/fluid-dial-fluid-nc-dial-pendant-by-bart-dring-using-m5-stacks-m5-dial/41483?page=16",
+        "Des photos et des conseils de démontage réels."
+      ],
+      [
+        "Page officielle du Dial v1.1",
+        "anglais",
+        "https://docs.m5stack.com/en/core/Dial_v1.1",
+        "Le tableau des broches et la section sur l'alimentation."
+      ]
+    ],
+    "words": [
+      [
+        "Clip",
+        "languette plastique qui se déforme puis se verrouille."
+      ],
+      [
+        "Entretoise",
+        "petite colonne qui garde deux cartes à bonne distance."
+      ]
+    ],
+    "summary": "Le Dial est un empilement. Le boîtier arrière porte la carte principale. L'encodeur est au centre, la bague grise tourne autour, et l'écran se pose dessus.",
+    "analogy": "Le Dial est un sandwich. Pour atteindre le milieu, tu retires les étages dans l'ordre ; tirer d'un coup sur le centre arrache tout.",
+    "diagram": {
+      "nodes": [
+        [
+          "face",
+          "Façade\norange",
+          0,
+          0
+        ],
+        [
+          "screen",
+          "Module\nécran",
+          1,
+          0
+        ],
+        [
+          "ring",
+          "Bague",
+          2,
+          0
+        ],
+        [
+          "enc",
+          "Encodeur",
+          2,
+          1
+        ],
+        [
+          "pcb",
+          "Carte\nprincipale",
+          1,
+          1
+        ],
+        [
+          "case",
+          "Coque\narrière",
+          1,
+          2
+        ],
+        [
+          "nut",
+          "Écrou",
+          0,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "face",
+          "screen",
+          "geste",
+          "Quatre clips tiennent la façade autour de l'écran."
+        ],
+        [
+          "ring",
+          "enc",
+          "geste",
+          "La bague est clipsée sur l'axe : elle seule tourne."
+        ],
+        [
+          "screen",
+          "pcb",
+          "signal",
+          "Un connecteur traverse l'encodeur creux."
+        ],
+        [
+          "pcb",
+          "case",
+          "geste",
+          "Trois vis fixent la carte à la coque."
+        ],
+        [
+          "nut",
+          "case",
+          "geste",
+          "L'écrou se visse sur le filetage arrière."
+        ]
+      ]
+    },
+    "example": "Tu veux fixer le Dial dans une plaque. Tu perces un trou de 45 mm, tu passes l'arrière du Dial dedans et tu visses l'écrou. La plaque se retrouve pincée entre l'écrou et la bague.",
+    "keys": [
+      "L'ordre de démontage n'est pas libre.",
+      "La bague tourne, l'écran reste fixe.",
+      "Ne force jamais un clip et tire les cartes bien droit."
+    ],
+    "how": "La façade orange tient par quatre clips. La bague grise est clipsée sur l'axe de l'encodeur : elle tourne alors que l'écran reste fixe. L'écrou orange se visse sur le filetage arrière et permet de fixer le Dial dans un panneau percé à 45 mm.",
+    "links": [
+      [
+        "Écran et carte principale",
+        "Un connecteur de 2 × 6 broches traverse l'encodeur creux."
+      ],
+      [
+        "Stamp",
+        "Il s'enfiche à l'arrière et une bride orange le retient avec deux vis."
+      ]
+    ],
+    "limits": [
+      "Les clips cassent si on force. Les deux ressorts ne sont pas retenus et s'échappent facilement.",
+      "Le Stamp et la carte écran se retirent tout droit : les incliner tord les broches.",
+      "Le Dial n'est pas étanche."
+    ],
+    "oral": [
+      "Comment la bague peut-elle tourner alors que l'écran reste immobile ?",
+      "L'encodeur est creux. La bague est clipsée sur sa partie mobile, tandis que l'écran est relié à la carte principale par un connecteur qui passe au centre. Le mouvement se fait donc autour de l'écran, sans tordre de câble."
+    ],
+    "quiz": [
+      {
+        "question": "Que faut-il retirer pour voir les deux vis cachées ?",
+        "answers": [
+          "Le Stamp",
+          "La batterie",
+          "Le buzzer",
+          "La vitre"
+        ],
+        "why": "Elles se trouvent sous le module."
+      },
+      {
+        "question": "Comment retirer la carte écran ?",
+        "answers": [
+          "En la tirant tout droit",
+          "En la faisant pivoter d'un quart de tour",
+          "En la dévissant par l'avant",
+          "En soulevant d'abord un seul côté"
+        ],
+        "why": "Un connecteur de 2 × 6 broches la relie à la carte principale."
+      },
+      {
+        "question": "Quelle pièce risque de s'échapper pendant le démontage ?",
+        "answers": [
+          "L'anneau flottant et ses ressorts",
+          "Le Stamp, qui tient par deux vis",
+          "L'écrou orange, collé au boîtier",
+          "Le bornier vert, simplement posé"
+        ],
+        "why": "Aucun clip ne les retient."
+      },
+      {
+        "question": "Quel perçage M5Stack recommande-t-il pour encastrer le Dial ?",
+        "answers": [
+          "45 mm",
+          "51 mm",
+          "24 mm",
+          "32 mm"
+        ],
+        "why": "Le filetage passe dans 45 mm et la bague de 51 mm reste devant."
+      }
+    ],
+    "code": null
+  },
+  "pcb": {
+    "title": "Carte principale",
+    "subtitle": "Le lien entre toutes les pièces",
+    "danger": false,
+    "resources": [
+      [
+        "Circuit imprimé (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/Circuit_imprim%C3%A9",
+        "Ce qu'est une carte et comment on la fabrique."
+      ],
+      [
+        "PCB Basics (SparkFun)",
+        "anglais",
+        "https://learn.sparkfun.com/tutorials/pcb-basics",
+        "Le vocabulaire des cartes, en images."
+      ],
+      [
+        "I2C (Wikipédia)",
+        "français",
+        "https://fr.wikipedia.org/wiki/I2C",
+        "Le bus que trois puces se partagent."
+      ],
+      [
+        "Schéma du Dial v1.1",
+        "anglais",
+        "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1126/Sch_Dial_v1.1.pdf",
+        "Le plan électrique complet, à ouvrir quand tu veux vérifier un détail."
+      ]
+    ],
+    "words": [
+      [
+        "Circuit imprimé (PCB)",
+        "plaque isolante dont les pistes en cuivre relient les composants."
+      ],
+      [
+        "Piste",
+        "ligne de cuivre qui conduit un signal ou l'énergie."
+      ],
+      [
+        "Bus",
+        "groupe de fils partagé par plusieurs composants."
+      ],
+      [
+        "GPIO (G3, G46…)",
+        "une broche que le programme peut lire (0 ou 1) ou commander."
+      ],
+      [
+        "I2C",
+        "liaison à deux fils partagés où chaque puce possède une adresse."
+      ]
+    ],
+    "summary": "La carte principale porte l'alimentation, l'encodeur, l'horloge, le buzzer et les connecteurs. Elle ne contient pas le processeur : il se trouve sur le Stamp, qui s'enfiche dessus.",
+    "analogy": "La carte est une ville. Les pistes sont les rues, les composants sont les immeubles, et le bus I2C est une rue commune où chaque immeuble a son numéro.",
+    "diagram": {
+      "nodes": [
+        [
+          "pow",
+          "Alimentation",
+          0,
+          0
+        ],
+        [
+          "stamp",
+          "Stamp\nESP32-S3",
+          2,
+          0
+        ],
+        [
+          "pcb",
+          "Carte\nprincipale",
+          1,
+          1
+        ],
+        [
+          "touch",
+          "Tactile\n0x38",
+          0,
+          2
+        ],
+        [
+          "rfid",
+          "RFID\n0x28",
+          1,
+          2
+        ],
+        [
+          "rtc",
+          "Horloge\n0x51",
+          2,
+          2
+        ]
+      ],
+      "edges": [
+        [
+          "pow",
+          "pcb",
+          "energie",
+          "Les pistes larges distribuent l'énergie."
+        ],
+        [
+          "stamp",
+          "pcb",
+          "signal",
+          "Le Stamp s'enfiche par deux rangées de broches."
+        ],
+        [
+          "pcb",
+          "touch",
+          "signal",
+          "Le bus I2C interne atteint le tactile."
+        ],
+        [
+          "pcb",
+          "rfid",
+          "signal",
+          "Il atteint aussi le lecteur RFID."
+        ],
+        [
+          "pcb",
+          "rtc",
+          "signal",
+          "Et l'horloge, toujours par les deux mêmes fils."
+        ]
+      ]
+    },
+    "example": "Le tactile ne répond plus. Tu testes l'horloge, qui partage les mêmes fils G11 et G12. Si elle répond, le bus fonctionne : la panne est du côté du tactile. Sinon, cherche sur le bus.",
+    "keys": [
+      "Une piste remplace un fil.",
+      "Le processeur n'est pas sur cette carte, mais sur le Stamp.",
+      "Trois puces partagent deux fils grâce à leurs adresses."
+    ],
+    "how": "Un circuit imprimé est une plaque isolante couverte de pistes en cuivre. Chaque piste remplace un fil. Deux rangées de broches (17 et 11) la relient au Stamp, à l'arrière. Un connecteur de 2 × 6 broches traverse l'encodeur creux et la relie au module écran, à l'avant.",
+    "links": [
+      [
+        "Stamp",
+        "Deux rangées de broches, 17 et 11."
+      ],
+      [
+        "Module écran",
+        "Connecteur de 2 × 6 broches."
+      ],
+      [
+        "Bus I2C interne",
+        "SDA G11 et SCL G12 : tactile (0x38), RFID (0x28), horloge (0x51)."
+      ]
+    ],
+    "limits": [
+      "Le Stamp et le module écran se retirent tout droit : les incliner tord les broches.",
+      "Débranche l'USB et la batterie avant de toucher la carte.",
+      "L'électricité statique peut abîmer une puce : touche une masse métallique avant de commencer."
+    ],
+    "oral": [
+      "Pourquoi séparer le processeur de la carte principale ?",
+      "Le Stamp est un module complet et amovible : processeur, flash, antenne et USB. On peut le remplacer sans changer la carte principale, et M5Stack le réutilise dans d'autres appareils."
+    ],
+    "quiz": [
+      {
+        "question": "Où se trouve le processeur ?",
+        "answers": [
+          "Sur le Stamp",
+          "Sur la carte principale",
+          "Sous la dalle de l'écran",
+          "Dans l'encodeur"
+        ],
+        "why": "Le Stamp est un module séparé, enfiché à l'arrière de la carte principale."
+      },
+      {
+        "question": "Comment le module écran est-il relié à la carte principale ?",
+        "answers": [
+          "Par un connecteur qui traverse l'encodeur",
+          "Par des fils soudés autour de la bague",
+          "Par une liaison radio à courte distance",
+          "Par les vis qui tiennent le boîtier"
+        ],
+        "why": "L'encodeur est creux : le connecteur de 2 × 6 broches passe au centre."
+      },
+      {
+        "question": "Quels composants partagent le bus I2C interne ?",
+        "answers": [
+          "Tactile, RFID et horloge",
+          "Écran, buzzer et bague",
+          "Port A, port B et USB",
+          "Bouton WAKE, RST et G0"
+        ],
+        "why": "Chacun a son adresse : 0x38, 0x28 et 0x51."
+      },
+      {
+        "question": "Que faire avant de toucher la carte ?",
+        "answers": [
+          "Débrancher l'USB et la batterie",
+          "Maintenir WAKE pendant dix secondes",
+          "Baisser la luminosité de l'écran",
+          "Débrancher l'USB en laissant la batterie"
+        ],
+        "why": "La batterie alimente encore la carte quand l'USB est retiré."
+      }
+    ],
+    "code": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "install": [
+    ["core", "update-index"],
+    ["core", "install", "esp32:esp32"],
+    ["lib", "install", "M5Dial", "M5Unit-ENV"]
+  ],
+  "compile": [
+    ["compile", "--jobs", "4", "--fqbn", "esp32:esp32:m5stack_dial", "--build-path", "{build}", "--libraries", "{project}/lib",
+     "--build-property", "compiler.cpp.extra_flags=\"-I{project}/include\"", "--build-property", "compiler.c.extra_flags=\"-I{project}/include\"", "{sketch}"]
+  ],
+  "upload": [
+    ["upload", "--fqbn", "esp32:esp32:m5stack_dial", "--port", "{port}", "--input-dir", "{build}", "{sketch}"]
+  ]
+}

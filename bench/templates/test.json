@@ -1,0 +1,7 @@
+{
+  "nom": "Mon premier test",
+  "alimentation": { "usb": true, "batterie": false },
+  "essais": [
+    { "action": "attendre", "ms": 300, "allume": true, "but": "Le Dial démarre et reste allumé" }
+  ]
+}

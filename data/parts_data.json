@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "module": {
+    "id": "m5dial-v1.1",
+    "name": "M5Stack Dial v1.1",
+    "units": "mm",
+    "up": "+Y",
+    "model": null
+  },
+  "parts": [
+    {
+      "id": "ecrou",
+      "mesh": "ecrou",
+      "name": "Écrou de fixation",
+      "role": "Bloque le Dial dans un panneau percé",
+      "specs": {
+        "Perçage": "45 mm"
+      },
+      "step": 1,
+      "depends_on": [],
+      "attached_to": null,
+      "explode": [0, -37, 0],
+      "lesson": "meca",
+      "detail": "Il se visse sur le filetage de la coque, par l'arrière. Le panneau se retrouve serré entre l'écrou et la bague.",
+      "seen_from": "front"
+    },
+    {
+      "id": "vis_bride",
+      "mesh": "vis_bride",
+      "name": "Vis de la bride (2)",
+      "role": "Fixent la bride orange",
+      "specs": {
+        "Outil": "clé hexagonale M2"
+      },
+      "step": 2,
+      "depends_on": [],
+      "attached_to": null,
+      "explode": [0, -62, 0],
+      "lesson": "meca",
+      "detail": "Ces deux vis tiennent la bride. Range-les à part : elles sont petites et se perdent vite.",
+      "seen_from": "back"
+    },
+    {
+      "id": "bride",
+      "mesh": "bride",
+      "name": "Bride orange",
+      "role": "Empêche le Stamp de sortir",
+      "specs": {},
+      "step": 3,
+      "depends_on": [
+        "vis_bride"
+      ],
+      "attached_to": null,
+      "explode": [0, -55, 0],
+      "lesson": "meca",
+      "detail": "Elle plaque le Stamp contre ses connecteurs. Sans elle, des vibrations pourraient le déboîter.",
+      "seen_from": "back"
+    },
+    {
+      "id": "stamp",
+      "mesh": "stamp",
+      "name": "Module Stamp-S3A",
+      "role": "Exécute le programme : processeur, mémoire et radio",
+      "specs": {
+        "Puce": "ESP32-S3FN8, 240 MHz",
+        "SRAM": "512 Ko",
+        "Flash": "8 Mo"
+      },
+      "step": 4,
+      "depends_on": [
+        "bride"
+      ],
+      "attached_to": null,
+      "explode": [0, -43, 0],
+      "lesson": "stamp",
+      "detail": "Retire-le tout droit : l'incliner tord ses deux rangées de broches.",
+      "seen_from": "back"
+    },
+    {
+      "id": "vis_internes",
+      "mesh": "vis_internes",
+      "name": "Vis cachées (2)",
+      "role": "Relient la carte principale à la carte écran",
+      "specs": {},
+      "step": 5,
+      "depends_on": [
+        "stamp"
+      ],
+      "attached_to": null,
+      "explode": [0, -34, 0],
+      "lesson": "meca",
+      "detail": "Elles sont cachées sous le Stamp. Tant qu'elles sont là, le module écran ne peut pas sortir.",
+      "seen_from": "back"
+    },
+    {
+      "id": "facade",
+      "mesh": "facade",
+      "name": "Façade orange",
+      "role": "Transmet l'appui du doigt au bouton WAKE",
+      "specs": {
+        "Fixation": "4 clips"
+      },
+      "step": 6,
+      "depends_on": [],
+      "attached_to": null,
+      "explode": [0, 72, 0],
+      "lesson": "meca",
+      "detail": "Quatre clips la retiennent. Elle s'enfonce un peu : c'est elle qui appuie sur le bouton WAKE.",
+      "seen_from": "front"
+    },
+    {
+      "id": "module_ecran",
+      "mesh": "module_ecran",
+      "name": "Module écran",
+      "role": "Affiche l'image et reçoit le toucher",
+      "specs": {
+        "Contrôleur": "GC9A01",
+        "Définition": "240 × 240 pixels",
+        "Bus": "SPI, G4 à G9"
+      },
+      "step": 7,
+      "depends_on": [
+        "facade",
+        "vis_internes"
+      ],
+      "attached_to": null,
+      "explode": [0, 45, 0],
+      "lesson": "ecran",
+      "detail": "Il porte la dalle, le tactile et le lecteur RFID. Son connecteur passe au centre de l'encodeur.",
+      "seen_from": "front"
+    },
+    {
+      "id": "bague",
+      "mesh": "bague",
+      "name": "Bague rotative",
+      "role": "Transmet la rotation à l'encodeur",
+      "specs": {
+        "Diamètre": "51 mm"
+      },
+      "step": 8,
+      "depends_on": [
+        "module_ecran"
+      ],
+      "attached_to": null,
+      "explode": [0, 25, 0],
+      "lesson": "encodeur",
+      "detail": "Quatre clips la fixent à l'axe creux de l'encodeur. Elle tourne pendant que l'écran reste fixe.",
+      "seen_from": "front"
+    },
+    {
+      "id": "anneau_ressorts",
+      "mesh": "anneau_ressorts",
+      "name": "Anneau flottant et ressorts",
+      "role": "Repoussent la façade après un appui",
+      "specs": {},
+      "step": 9,
+      "depends_on": [
+        "bague"
+      ],
+      "attached_to": null,
+      "explode": [0, 19, 0],
+      "lesson": "boutons",
+      "detail": "L'anneau repose sur deux ressorts qui repoussent la façade après un appui. Les ressorts ne sont pas retenus : ils s'échappent facilement.",
+      "seen_from": "front"
+    },
+    {
+      "id": "vis_carte",
+      "mesh": "vis_carte",
+      "name": "Vis de la carte (3)",
+      "role": "Fixent la carte principale au boîtier",
+      "specs": {},
+      "step": 10,
+      "depends_on": [
+        "anneau_ressorts"
+      ],
+      "attached_to": null,
+      "explode": [0, 13, 0],
+      "lesson": "meca",
+      "detail": "Ces trois vis relient la carte principale à la coque arrière.",
+      "seen_from": "front"
+    },
+    {
+      "id": "pcb",
+      "mesh": "pcb",
+      "name": "Carte principale",
+      "role": "Porte l'alimentation, l'encodeur et les connecteurs",
+      "specs": {},
+      "step": 11,
+      "depends_on": [
+        "vis_carte",
+        "vis_internes"
+      ],
+      "attached_to": null,
+      "explode": [0, 0, 0],
+      "lesson": "pcb",
+      "detail": "Tous les composants soudés viennent avec elle quand tu la sors.",
+      "seen_from": "front"
+    },
+    {
+      "id": "boitier",
+      "mesh": "boitier",
+      "name": "Coque arrière filetée",
+      "role": "Porte toutes les autres pièces",
+      "specs": {},
+      "step": 12,
+      "depends_on": [
+        "pcb",
+        "ecrou"
+      ],
+      "attached_to": null,
+      "explode": [0, -20, 0],
+      "lesson": "meca",
+      "detail": "Elle porte tout le reste. Son filetage reçoit l'écrou de fixation.",
+      "seen_from": "back"
+    },
+    {
+      "id": "usb_c",
+      "mesh": "usb_c",
+      "name": "Prise USB-C",
+      "role": "Programme et alimente le Dial",
+      "specs": {
+        "Tension": "5 V",
+        "Données": "G19 et G20"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "stamp",
+      "explode": [0, 0, 0],
+      "lesson": "entree",
+      "detail": "Elle est soudée au Stamp, pas à la carte principale. Elle apporte le 5 V et les données.",
+      "seen_from": "back"
+    },
+    {
+      "id": "tactile",
+      "mesh": "tactile",
+      "name": "Tactile FT3267",
+      "role": "Repère la position du doigt",
+      "specs": {
+        "Bus": "I2C, 0x38",
+        "Interruption": "G14"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "module_ecran",
+      "explode": [0, 0, 0],
+      "lesson": "tactile",
+      "detail": "La grille d'électrodes est collée sous la vitre, la puce est sur la carte écran.",
+      "seen_from": "front"
+    },
+    {
+      "id": "antenne_rfid",
+      "mesh": "antenne_rfid",
+      "name": "Antenne RFID",
+      "role": "Alimente et écoute les cartes sans contact",
+      "specs": {
+        "Fréquence": "13,56 MHz"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "module_ecran",
+      "explode": [0, 0, 0],
+      "lesson": "rfid",
+      "detail": "C'est une simple boucle de cuivre qui fait le tour de la carte écran. Elle émet le champ et reçoit la réponse.",
+      "seen_from": "front"
+    },
+    {
+      "id": "lecteur_rfid",
+      "mesh": "lecteur_rfid",
+      "name": "Lecteur RFID WS1850S",
+      "role": "Lit le numéro d'une carte sans contact",
+      "specs": {
+        "Bus": "I2C, 0x28",
+        "Interruption": "G10"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "module_ecran",
+      "explode": [0, 0, 0],
+      "lesson": "rfid",
+      "detail": "Cette puce produit l'onde de 13,56 MHz et traduit la réponse de la carte en numéro.",
+      "seen_from": "back"
+    },
+    {
+      "id": "encodeur",
+      "mesh": "encodeur",
+      "name": "Encodeur EC30",
+      "role": "Transforme la rotation en impulsions",
+      "specs": {
+        "Broches": "A G41, B G40",
+        "Résolution": "16 crans, 64 transitions par tour"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "encodeur",
+      "detail": "Il est creux, pour laisser passer le connecteur de l'écran.",
+      "seen_from": "front"
+    },
+    {
+      "id": "bouton_wake",
+      "mesh": "bouton_wake",
+      "name": "Bouton WAKE",
+      "role": "Allume le Dial et sert de bouton au programme",
+      "specs": {
+        "Broche": "G42"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "boutons",
+      "detail": "Sa ligne passe à 0 quand on appuie. Sur batterie, il allume aussi l'appareil.",
+      "seen_from": "front"
+    },
+    {
+      "id": "bouton_rst",
+      "mesh": "bouton_rst",
+      "name": "Bouton RST",
+      "role": "Redémarre le processeur",
+      "specs": {
+        "Broche": "EN"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "boutons",
+      "detail": "Il agit sur la broche EN du processeur : le programme ne peut pas le lire.",
+      "seen_from": "back"
+    },
+    {
+      "id": "buzzer",
+      "mesh": "buzzer",
+      "name": "Buzzer",
+      "role": "Produit les bips",
+      "specs": {
+        "Broche": "G3"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "buzzer",
+      "detail": "Il ne produit un son que si G3 oscille. Une broche laissée à 1 reste silencieuse.",
+      "seen_from": "front"
+    },
+    {
+      "id": "horloge",
+      "mesh": "horloge",
+      "name": "Horloge BM8563",
+      "role": "Garde l'heure et peut réveiller le Dial",
+      "specs": {
+        "Bus": "I2C, 0x51",
+        "Quartz": "32 768 Hz"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "rtc",
+      "detail": "Son quartz, juste à côté, donne le rythme. Elle est alimentée directement par la batterie.",
+      "seen_from": "back"
+    },
+    {
+      "id": "maintien",
+      "mesh": "maintien",
+      "name": "Transistors de maintien",
+      "role": "Gardent le Dial allumé sur batterie",
+      "specs": {
+        "Broche": "HOLD, G46"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "hold",
+      "detail": "Un transistor relie la batterie au circuit, l'autre la déconnecte quand un 5 V externe est présent.",
+      "seen_from": "back"
+    },
+    {
+      "id": "chargeur",
+      "mesh": "chargeur",
+      "name": "Chargeur TP4057",
+      "role": "Recharge la batterie",
+      "specs": {
+        "Courant": "environ 100 mA"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "batterie",
+      "detail": "Il charge à courant constant, puis à tension constante jusqu'à 4,2 V.",
+      "seen_from": "back"
+    },
+    {
+      "id": "abaisseur_3v3",
+      "mesh": "abaisseur_3v3",
+      "name": "Abaisseur SY8089",
+      "role": "Fournit le 3,3 V des puces",
+      "specs": {
+        "Sortie": "3,3 V"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "conv",
+      "detail": "Il alimente le Stamp, l'écran, le tactile, le RFID et le buzzer.",
+      "seen_from": "back"
+    },
+    {
+      "id": "elevateur_5v",
+      "mesh": "elevateur_5v",
+      "name": "Élévateur SY7088",
+      "role": "Fournit le 5 V des ports",
+      "specs": {
+        "Sortie": "5 V"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "conv",
+      "detail": "Il part de la batterie, autour de 3,7 V, pour donner le 5 V des ports A et B.",
+      "seen_from": "back"
+    },
+    {
+      "id": "abaisseur_entree",
+      "mesh": "abaisseur_entree",
+      "name": "Abaisseur ME3116",
+      "role": "Ramène la tension du bornier à 5 V",
+      "specs": {
+        "Entrée": "6 à 36 V"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "entree",
+      "detail": "Il accepte de 6 à 36 V continus et donne environ 5 V.",
+      "seen_from": "back"
+    },
+    {
+      "id": "port_a",
+      "mesh": "port_a",
+      "name": "Port A (rouge)",
+      "role": "Branche un module I2C externe",
+      "specs": {
+        "Broches": "SDA G13, SCL G15"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "ports",
+      "detail": "Son bus I2C est séparé du bus interne : un module en panne ne bloque pas le tactile.",
+      "seen_from": "back"
+    },
+    {
+      "id": "port_b",
+      "mesh": "port_b",
+      "name": "Port B (noir)",
+      "role": "Branche un module à signaux simples",
+      "specs": {
+        "Broches": "G2 et G1"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "ports",
+      "detail": "Ses deux fils portent une tension ou un simple 0 ou 1, sans adresse.",
+      "seen_from": "back"
+    },
+    {
+      "id": "bornier",
+      "mesh": "bornier",
+      "name": "Bornier vert",
+      "role": "Reçoit une alimentation continue",
+      "specs": {
+        "Entrée": "6 à 36 V continus"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "entree",
+      "detail": "Courant continu seulement, jamais le secteur. Le + et le - sont gravés sur le boîtier.",
+      "seen_from": "back"
+    },
+    {
+      "id": "prise_batterie",
+      "mesh": "prise_batterie",
+      "name": "Prise batterie",
+      "role": "Reçoit une batterie lithium d'un seul élément",
+      "specs": {
+        "Tension": "3,7 V",
+        "Attention": "vérifier la polarité au multimètre"
+      },
+      "step": null,
+      "depends_on": [],
+      "attached_to": "pcb",
+      "explode": [0, 0, 0],
+      "lesson": "batterie",
+      "detail": "Vérifie toujours la polarité au multimètre avant de brancher : une inversion peut détruire la carte ou enflammer la batterie.",
+      "seen_from": "back"
+    }
+  ]
+}

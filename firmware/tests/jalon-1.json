@@ -1,0 +1,11 @@
+{
+  "nom": "Jalon 1 : compteur de vie",
+  "alimentation": { "usb": true, "batterie": false },
+  "essais": [
+    { "action": "attendre", "ms": 300, "texte": "40", "but": "Le compteur démarre à 40" },
+    { "action": "tourner", "crans": 20, "texte": "60", "but": "20 crans à droite ajoutent 20" },
+    { "action": "tourner", "crans": -20, "texte": "40", "but": "20 crans à gauche ramènent à 40" },
+    { "action": "tourner", "crans": 1, "son": true, "but": "Un cran produit un bip" },
+    { "action": "appuyer", "ms": 100, "texte": "40", "but": "Le bouton remet la vie à 40" }
+  ]
+}

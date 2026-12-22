@@ -1,0 +1,9 @@
+{
+  "nom": "Alimentation sur batterie",
+  "alimentation": { "usb": false, "batterie": true },
+  "essais": [
+    { "action": "attendre", "ms": 100, "allume": false, "but": "Éteint tant que WAKE n'est pas pressé" },
+    { "action": "appuyer", "ms": 300, "allume": true, "but": "Reste allumé après le relâchement (HOLD)" },
+    { "action": "attendre", "ms": 2000, "allume": true, "but": "Toujours allumé deux secondes plus tard" }
+  ]
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Interdit au navigateur de charger quoi que ce soit hors de ce dossier. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self' blob:">
+  <title>Dial 3D</title>
+  <meta name="description" content="M5Stack Dial simulé : le voir, le programmer, le tester sans carte.">
+  <link rel="icon" href="assets/icon.svg">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="src/style.css">
+  <!-- Fait correspondre les noms utilisés par Three.js aux copies locales. -->
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Dial 3D <span id="module-name"></span></h1>
+    <nav aria-label="Espaces">
+      <button id="nav-programmer" type="button">Programmer</button>
+      <button id="nav-explorer" type="button">Explorer en 3D</button>
+      <button id="nav-reviser" type="button">Réviser</button>
+    </nav>
+    <button id="theme" type="button" class="plain"></button>
+  </header>
+
+  <main id="programmer" hidden>
+    <section class="toolbar" aria-label="Programme">
+      <button id="toggle-files" type="button" class="secondary" aria-pressed="true">Fichiers</button>
+      <select id="project" aria-label="Projet ouvert"></select>
+      <button id="new-project" type="button" class="secondary">Nouveau projet</button>
+      <button id="project-button" type="button" class="secondary" popovertarget="project-menu">Projet</button>
+      <div id="project-menu" popover>
+        <button id="show-versions" type="button">Versions</button>
+        <button id="import-project" type="button">Importer</button>
+        <button id="export-project" type="button">Exporter en .zip</button>
+        <button id="rename-project" type="button">Renommer</button>
+        <button id="delete-project" type="button">Supprimer</button>
+      </div>
+      <input id="import-file" type="file" accept=".zip,.py,.c,.cpp,.h,.hpp,.ino,.json,.csv,.txt,.md" multiple hidden>
+      <span id="save-state" class="muted"></span>
+      <div class="actions">
+        <button id="run-tests" type="button" class="secondary">Vérifier l'exercice</button>
+        <button id="stop" type="button" class="secondary" disabled>Arrêter</button>
+        <button id="run" type="button" class="primary" title="Ctrl + Entrée">Lancer</button>
+      </div>
+    </section>
+
+    <section class="files" aria-label="Fichiers du projet">
+      <div class="files-bar"><span id="project-language"></span><button id="new-file" type="button" class="plain">Ajouter</button></div>
+      <ul id="file-list"></ul>
+      <p id="help-state" class="muted" role="status"></p>
+    </section>
+
+    <section class="editor" aria-label="Éditeur">
+      <div id="tabs"></div>
+      <div id="code"></div>
+      <p id="empty-editor" class="muted" hidden>Choisis un fichier dans la liste.</p>
+    </section>
+
+    <section class="output" aria-label="Résultat">
+      <div class="output-bar">
+        <div class="tabs">
+          <button id="show-console" type="button" aria-pressed="true">Messages</button>
+          <button id="show-problems" type="button" aria-pressed="false">Problèmes</button>
+          <button id="show-results" type="button" aria-pressed="false">Exercice</button>
+        </div>
+        <p id="bench-state" role="status"></p>
+        <button id="go-to-error" type="button" class="secondary" hidden></button>
+      </div>
+      <pre id="serial-log" tabindex="0" aria-label="Messages du programme"></pre>
+      <div id="problems" tabindex="0" hidden></div>
+      <div id="scenario-results" tabindex="0" hidden></div>
+      <form id="serial-form"><input id="serial-input" aria-label="Message à envoyer au programme" placeholder="Message pour le programme" autocomplete="off"><button class="secondary">Envoyer</button></form>
+    </section>
+
+    <aside class="device" aria-label="Dial simulé">
+      <div id="ring">
+        <div class="facade"><canvas id="dial-screen" aria-label="Écran du Dial. Clic : toucher."></canvas></div>
+      </div>
+      <p id="power-state" class="chip">Éteint</p>
+      <div class="gestures">
+        <button id="turn-left" type="button" class="secondary">Cran à gauche</button>
+        <button id="turn-right" type="button" class="secondary">Cran à droite</button>
+        <button id="wake" type="button" class="secondary">Maintenir WAKE</button>
+        <button id="reset-dial" type="button" class="secondary">RST</button>
+      </div>
+      <section>
+        <h2>Alimentation</h2>
+        <label class="switch"><input id="power-usb" type="checkbox" role="switch" checked> Câble USB</label>
+        <label class="switch"><input id="power-battery" type="checkbox" role="switch"> Batterie</label>
+      </section>
+      <section>
+        <h2>Capteurs</h2>
+        <label class="field">Carte RFID sur l'écran <select id="sensor-card"><option value="0">Aucune</option></select></label>
+        <label class="switch"><input id="sensor-env" type="checkbox" role="switch"> Port A : module ENV III</label>
+        <div id="env-values"><label class="slider" id="temperature-row"><span id="temperature-label">Température</span><input id="sensor-temperature" type="range" min="-20" max="60" step="0.1"><output id="sensor-temperature-value"></output></label><label class="slider" id="humidity-row"><span id="humidity-label">Humidité</span><input id="sensor-humidity" type="range" min="0" max="100" step="1"><output id="sensor-humidity-value"></output></label><label class="slider" id="pressure-row"><span id="pressure-label">Pression</span><input id="sensor-pressure" type="range" min="900" max="1100" step="1"><output id="sensor-pressure-value"></output></label></div>
+        <label class="field">Port B <select id="sensor-port-b"><option value="0">Rien</option><option value="1">Module Angle</option><option value="2">Module Light</option><option value="3">Module PIR (mouvement)</option></select></label>
+        <label class="slider" id="level-row"><span id="level-label">Position</span><input id="sensor-level" type="range" min="0" max="4095" step="1"><output id="sensor-level-value"></output></label>
+        <label class="switch" id="motion-row"><input id="sensor-motion" type="checkbox" role="switch"> Quelqu'un bouge</label>
+      </section>
+      <section>
+        <h2>Vraie carte</h2>
+        <button id="show-board" type="button" class="secondary">Essayer sur un vrai Dial</button>
+      </section>
+      <section>
+        <h2>Réglages</h2>
+        <label class="switch"><input id="sound" type="checkbox" role="switch" checked> Son</label>
+        <button id="erase-nvs" type="button" class="plain">Effacer la mémoire NVS</button>
+        <details><summary>Ce que ton programme peut utiliser</summary>
+          <p>Écran, sprites, bague, bouton, tactile, son, RFID, horloge, NVS, ports A et B.</p>
+          <p>En C et C++ : les fonctions Arduino courantes, et tes librairies dans le dossier « lib » du projet.</p>
+          <p>En MicroPython : aussi Widgets, Timer, json, random, math et struct, et les fichiers du projet.</p>
+          <p>Pas encore : Wi-Fi, Bluetooth, images PNG ou JPG, interruptions, LVGL. Tu verras alors une erreur, jamais un faux résultat.</p>
+        </details>
+        <details><summary>Ce que le simulateur ne prouve pas</summary>Vitesse réelle, mémoire disponible, radio et tensions. Essaie sur une vraie carte dès que tu en as une.</details>
+      </section>
+    </aside>
+  </main>
+
+  <main id="reviser" hidden><div id="review"></div></main>
+
+  <main id="explorer" hidden>
+    <div class="stage">
+      <canvas id="scene" tabindex="0" aria-label="Vue 3D. Flèches pour tourner, plus et moins pour zoomer."></canvas>
+      <span id="hover-name" class="chip" hidden></span>
+      <p id="status" role="status">Chargement du modèle…</p>
+      <p id="hint" class="muted"></p>
+      <div id="alone-bar" class="view-bar" hidden>
+        <strong id="alone-name"></strong>
+        <button id="alone-more" type="button" class="primary">En savoir plus</button>
+        <button id="alone-place" type="button" class="secondary">La situer dans le Dial</button>
+        <button id="alone-back" type="button" class="secondary">Revenir au Dial</button>
+      </div>
+      <div id="view-bar" class="view-bar">
+        <button id="explode" type="button" class="primary">Vue éclatée</button>
+        <label class="slider"><input id="explosion" type="range" min="0" max="100" value="0" aria-label="Écart entre les pièces"><output id="explosion-value" for="explosion">0 %</output></label>
+        <button id="put-all-back" type="button" class="secondary" hidden>Tout ranger</button>
+        <button id="reset-view" type="button" class="secondary">Recentrer</button>
+      </div>
+    </div>
+    <aside id="browse" class="parts" aria-label="Pièces et démontage">
+      <section id="sheet"></section>
+      <section class="assembly">
+        <h2>Démontage</h2>
+        <progress id="progress" aria-labelledby="progress-text" value="0"></progress>
+        <p id="progress-text" class="muted" role="status"></p>
+        <div class="actions">
+          <button id="step-back" type="button" class="secondary">Étape précédente</button>
+          <button id="step-next" type="button" class="primary">Étape suivante</button>
+          <button id="mount-all" type="button" class="plain">Tout remonter</button>
+        </div>
+      </section>
+      <div class="lessons-bar"><span id="lessons-count" class="muted"></span><button id="copy-report" type="button" class="plain">Copier mon bilan</button></div>
+      <ol id="part-list"></ol>
+    </aside>
+    <aside id="lesson-panel" class="lesson" aria-label="Cours" hidden>
+      <button id="lesson-back" type="button" class="secondary">Revenir au Dial</button>
+      <article id="lesson"></article>
+    </aside>
+  </main>
+
+  <dialog id="versions-dialog" aria-labelledby="versions-title">
+    <div class="versions-head"><h2 id="versions-title">Versions du projet</h2><button id="version-keep" type="button" class="primary">Garder une version</button><button id="version-close" type="button" class="secondary">Fermer</button></div>
+    <p id="version-empty">Aucune version gardée. Garde-en une dès que ton programme marche : tu pourras toujours y revenir.</p>
+    <div id="version-detail">
+      <ol id="version-list"></ol>
+      <div>
+        <p id="version-summary" role="status"></p>
+        <select id="version-file" aria-label="Fichier comparé"></select>
+        <div id="version-compare"></div>
+        <button id="version-restore" type="button" class="secondary">Revenir à cette version</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="board-dialog" aria-labelledby="board-title">
+    <div class="versions-head"><h2 id="board-title">Vraie carte</h2><button id="board-close" type="button" class="secondary">Fermer</button></div>
+    <p id="board-intro"></p>
+    <label class="stack">Port USB <select id="board-port"></select></label>
+    <p id="board-help" class="muted">Aucun Dial trouvé. Branche-le avec un câble USB-C qui transporte les données. S'il reste absent : maintiens G0, appuie sur RST, puis relâche G0.</p>
+    <div id="board-tools"><p>Pour compiler, il faut une seule fois télécharger les outils gratuits d'Espressif.</p><button id="board-install" type="button" class="primary">Télécharger les outils</button></div>
+    <div class="actions"><button id="board-stop" type="button" class="secondary">Arrêter</button><button id="board-check" type="button" class="secondary">Compiler sans envoyer</button><button id="board-run" type="button" class="primary"></button></div>
+    <p id="board-state" role="status"></p>
+    <pre id="board-log" tabindex="0" aria-label="Messages de la carte"></pre>
+    <p class="muted">Cette partie n'a pas encore été essayée sur un vrai Dial.</p>
+  </dialog>
+  <dialog id="form-dialog" aria-labelledby="form-title">
+    <form id="form-form" novalidate>
+      <h2 id="form-title"></h2>
+      <p id="form-note" class="muted"></p>
+      <div id="form-fields"></div>
+      <p id="form-error" class="fail" role="alert"></p>
+      <div class="actions"><button id="form-extra" type="button" class="plain"></button><button id="form-cancel" type="button" class="secondary">Annuler</button><button id="form-ok" class="primary"></button></div>
+    </form>
+  </dialog>
+  <dialog id="question" aria-labelledby="question-title">
+    <form method="dialog">
+      <h2 id="question-title"></h2>
+      <p id="question-text"></p>
+      <div class="actions"><button id="question-no" value="no" class="secondary"></button><button id="question-yes" value="yes" class="primary"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>

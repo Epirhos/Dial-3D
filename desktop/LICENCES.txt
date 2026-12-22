@@ -1,0 +1,16 @@
+Dial 3D utilise ces logiciels libres ou gratuits. Aucun n'est modifié, sauf mention contraire.
+Le texte complet de chaque licence est livré dans le dossier indiqué.
+
+Three.js r188                      MIT                  vendor\three\LICENSE
+MicroPython 1.29 (WebAssembly)     MIT                  vendor\micropython\LICENSE
+Monaco Editor 0.58.0               MIT                  vendor\monaco\LICENSE, ThirdPartyNotices.txt
+Pyright 1.40.2 (basedpyright)      MIT                  vendor\pyright\LICENSE.txt
+clangd 23.1.0 (LLVM)               Apache 2.0 avec exception LLVM   clangd\LICENSE.TXT
+Zig 0.15.2                         MIT                  compiler\LICENSE
+arduino-cli 1.6.1                  GPL 3.0              arduino-cli\LICENSE.txt
+WebView2                           licence Microsoft    LICENSE-WebView2.txt
+
+arduino-cli est un programme séparé, lancé par Dial 3D. Son code source : https://github.com/arduino/arduino-cli/tree/v1.6.1
+
+L'exemple MicroPython de la bague vient de M5Stack (MIT).
+Le compilateur ESP32 et les librairies M5Stack ne sont pas livrés : ils sont téléchargés chez leurs auteurs, avec leurs licences, si tu le demandes dans « Vraie carte ».
