@@ -41,7 +41,7 @@ def main():
     for folder in ("src", "data", "assets", "vendor", "docs"):
         shutil.copytree(ROOT / folder, APP / folder)
     shutil.copytree(ROOT / "bench", APP / "bench", ignore=lambda d, n: ignore(d, n) if Path(d) == ROOT / "bench" else [])
-    for page in ("index.html", "GUIDE.md"):
+    for page in ("index.html", "GUIDE.md", "LICENSE"):
         shutil.copy(ROOT / page, APP)
     # Toujours les programmes de départ, jamais ceux de la personne qui fabrique l'installateur.
     shutil.copytree(ROOT / "firmware" / "tests", APP / "firmware" / "tests")

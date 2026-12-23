@@ -1,3 +1,5 @@
+Dial 3D est distribué sous licence MIT : voir le fichier LICENSE.
+
 Dial 3D utilise ces logiciels libres ou gratuits. Aucun n'est modifié, sauf mention contraire.
 Le texte complet de chaque licence est livré dans le dossier indiqué.
 

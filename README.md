@@ -157,3 +157,7 @@ La page signale les pièces absentes. Si le fichier est illisible, le modèle de
 ## Fidélité
 
 L'extérieur suit le plan coté de M5Stack. La position des petites puces est approximative. L'ordre de démontage vient d'un utilisateur de la première version du Dial, et les dépendances en sont déduites : à vérifier sur une v1.1.
+
+## Licence
+
+Dial 3D est sous [licence MIT](LICENSE) : l'utiliser, le modifier et le partager est gratuit, y compris en entreprise, à condition de garder la mention de l'auteur. Les composants d'autres auteurs gardent leur propre licence, listée dans [desktop/LICENCES.txt](desktop/LICENCES.txt).
