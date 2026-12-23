@@ -5,7 +5,7 @@ import { callApi, readText } from "./api.js";
 import { explain } from "./error_hints.js";
 
 const OWNER = "analyse";
-const CPP = ["cpp", "c"], ALL = [...CPP, "python"];
+const MODELS = { cpp: ["cpp", "c"], python: ["python"] };
 const PYTHON_ROOT = "file:///projet";
 // Seulement les erreurs sûres : un débutant ne doit pas voir trente avertissements de style.
 const PYTHON_RULES = { reportAttributeAccessIssue: "error", reportCallIssue: "error", reportMissingImports: "error", reportUndefinedVariable: "error", reportPossiblyUnbound: "warning", reportIndexIssue: "none", reportWildcardImportFromLibrary: "none" };
@@ -51,7 +51,9 @@ async function connectPyright(receive) {
   return { root: PYTHON_ROOT, send: (message) => front.postMessage(message), close: () => workers.forEach((w) => w.terminate()) };
 }
 
-export function createLanguageHelp(monaco, { onStatus, onLibrary }) {
+// Un analyseur par langage. Un projet qui a les deux langages utilise les deux en même temps.
+export function createLanguageHelp(monaco, language, { onStatus, onLibrary }) {
+  const ALL = MODELS[language], CPP = MODELS.cpp;
   let current = null; // analyseur du projet ouvert
   let turn = 0;
 
@@ -72,7 +74,7 @@ export function createLanguageHelp(monaco, { onStatus, onLibrary }) {
       }
     };
     const closed = () => { if (mine === turn) { stop(); onStatus("Aide arrêtée"); } };
-    const link = project.language === "cpp" ? await connectClangd(project.name, receive, closed) : await connectPyright(receive);
+    const link = language === "cpp" ? await connectClangd(project.name, receive, closed) : await connectPyright(receive);
     if (mine !== turn) { link?.close(); return; }
     if (!link) { onStatus("Aide absente : clangd n'est pas installé"); return; }
 
@@ -100,18 +102,18 @@ export function createLanguageHelp(monaco, { onStatus, onLibrary }) {
       if (!model) return;
       client.diagnostics.set(path, list);
       monaco.editor.setModelMarkers(model, OWNER, list.map((d) => {
-        const text = d.message.split("\n")[0].replace(" (fix available)", ""), hint = explain(project.language, text);
+        const text = d.message.split("\n")[0].replace(" (fix available)", ""), hint = explain(language, text);
         return { ...range(d.range), message: hint ? `${hint}\n${text}` : text, severity: [0, 8, 4, 2, 1][d.severity ?? 1], tags: d.tags };
       }));
     }
 
     let files; // Pyright n'a pas accès au disque : on lui donne les fichiers
-    if (project.language === "python") {
+    if (language === "python") {
       files = Object.fromEntries(await Promise.all(MODULES.map(async (name) => [`/projet/${name}.py`, await readText(`bench/micropython/${name}.py`)])));
       // Ces modules existent aussi dans le Python de bureau, avec d'autres fonctions : le dossier typings passe avant.
       files["/projet/typings/time.pyi"] = files["/projet/time.py"];
       for (const name of ["micropython", "gc"]) files[`/projet/typings/${name}.pyi`] = await readText(`bench/python_stubs/${name}.pyi`);
-      for (const { path, model } of project.models()) files[`/projet/${path}`] = model.getValue(1);
+      for (const { path, model } of project.models()) if (ALL.includes(model.getLanguageId())) files[`/projet/${path}`] = model.getValue(1);
       files["/projet/pyrightconfig.json"] = JSON.stringify({ typeCheckingMode: "off", pythonVersion: "3.10", reportShadowedImports: false, ...PYTHON_RULES });
     }
     if (mine !== turn) { link.close(); return; }
@@ -131,13 +133,13 @@ export function createLanguageHelp(monaco, { onStatus, onLibrary }) {
     turn++;
     current?.dispose();
     current = null;
-    for (const model of monaco.editor.getModels()) monaco.editor.setModelMarkers(model, OWNER, []);
+    for (const model of monaco.editor.getModels()) if (ALL.includes(model.getLanguageId())) monaco.editor.setModelMarkers(model, OWNER, []);
   }
   function opened(path, model) {
-    const language = model.getLanguageId();
-    if (!current || current.opened.has(path) || !ALL.includes(language)) return;
+    const languageId = model.getLanguageId();
+    if (!current || current.opened.has(path) || !ALL.includes(languageId)) return;
     current.opened.add(path);
-    current.notify("textDocument/didOpen", { textDocument: { uri: current.uri(path), languageId: language, version: model.getVersionId(), text: model.getValue(1) } });
+    current.notify("textDocument/didOpen", { textDocument: { uri: current.uri(path), languageId, version: model.getVersionId(), text: model.getValue(1) } });
   }
   function changed(path, model) {
     if (!current?.opened.has(path)) return;
@@ -198,7 +200,7 @@ export function createLanguageHelp(monaco, { onStatus, onLibrary }) {
       };
     },
     async resolveCompletionItem(item) {
-      if (item.documentation || current?.project.language !== "python") return item;
+      if (item.documentation || language !== "python") return item;
       const full = await current.request("completionItem/resolve", item.lsp).catch(() => null);
       return full?.documentation ? { ...item, documentation: markdown(full.documentation) } : item;
     },
@@ -219,12 +221,12 @@ export function createLanguageHelp(monaco, { onStatus, onLibrary }) {
   languages.registerDefinitionProvider(ALL, { provideDefinition: async (model, position) => places(await ask("textDocument/definition", model, position)) });
   languages.registerReferenceProvider(ALL, { provideReferences: async (model, position) => places(await ask("textDocument/references", model, position, { context: { includeDeclaration: true } })) });
   languages.registerRenameProvider(ALL, { provideRenameEdits: async (model, position, newName) => workspaceEdit(await ask("textDocument/rename", model, position, { newName })) });
-  languages.registerDocumentFormattingEditProvider(CPP, { provideDocumentFormattingEdits: async (model, options) =>
+  if (language === "cpp") languages.registerDocumentFormattingEditProvider(CPP, { provideDocumentFormattingEdits: async (model, options) =>
     (await ask("textDocument/formatting", model, null, { options }) ?? []).map((e) => ({ range: range(e.range), text: e.newText })) });
   const symbol = (s) => ({ name: s.name, detail: s.detail ?? "", kind: s.kind - 1, tags: [], range: range(s.range), selectionRange: range(s.selectionRange), children: (s.children ?? []).map(symbol) });
   languages.registerDocumentSymbolProvider(ALL, { provideDocumentSymbols: async (model) => (await ask("textDocument/documentSymbol", model) ?? []).filter((s) => s.selectionRange).map(symbol) });
   // Une correction en un clic aide un professionnel, mais prive l'étudiant de l'exercice.
-  languages.registerCodeActionProvider(CPP, { async provideCodeActions(model, where) {
+  if (language === "cpp") languages.registerCodeActionProvider(CPP, { async provideCodeActions(model, where) {
     const list = current?.project.kind === "personnel" ? current.diagnostics.get(pathOf(model)) ?? [] : [], at = lspRange(where);
     const near = list.filter((d) => d.range.start.line <= at.end.line && d.range.end.line >= at.start.line);
     const answer = near.length ? await ask("textDocument/codeAction", model, null, { range: at, context: { diagnostics: near, only: ["quickfix"] } }) : null;

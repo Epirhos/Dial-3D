@@ -7,6 +7,15 @@ export const EXERCISES = { "@python": "Exercice MicroPython", "@cpp": "Exercice 
 export const LANGUAGES = { python: "MicroPython", cpp: "C / C++" };
 const ARDUINO = "#include <Arduino.h>\n"; // Arduino IDE ajoute cette ligne sans la montrer
 
+export const BOTH = "MicroPython et C / C++";
+// Les langages d'un projet se lisent dans ses fichiers : pas de réglage à tenir à jour. « saved » sert quand il n'y a encore aucun programme.
+export function languagesOf(paths, saved) {
+  const found = [paths.includes("main.py") && "python", paths.some((path) => /^src\/.+\.(c|cpp|cc)$/i.test(path)) && "cpp"].filter(Boolean);
+  return found.length ? found : [saved];
+}
+export const languageOf = (path) => (/\.py$/i.test(path) ? "python" : CODE.test(path) ? "cpp" : null);
+// Fichiers utiles au programme MicroPython : ceux du C++ n'ont rien à faire sur la carte.
+export const pythonFiles = (files) => Object.fromEntries(Object.entries(files).filter(([path]) => languageOf(path) !== "cpp" && path !== "platformio.ini"));
 export const mainFile = (language) => (language === "python" ? "main.py" : "src/main.cpp");
 export const looksLikeCpp = (text) => /^\s*#\s*include\s*[<"]/m.test(text);
 
@@ -52,6 +61,11 @@ export const STARTS = {
     "La bague": { "src/main.cpp": "bague.cpp", ...CPP },
     "Les capteurs": { "src/main.cpp": "capteurs.cpp", ...CPP },
   },
+};
+const COMPLETE = { python: "Projet complet : modules, test, notice", cpp: "Projet complet : C et C++, test, notice" };
+STARTS.both = {
+  "Le même compteur dans les deux langages": { ...STARTS.cpp[COMPLETE.cpp], ...STARTS.python[COMPLETE.python] },
+  "Projet vide": { ...STARTS.cpp["Projet vide"], ...STARTS.python["Projet vide"] },
 };
 
 // Range des fichiers venus d'ailleurs (Arduino IDE, PlatformIO, dossier Python) dans un projet.

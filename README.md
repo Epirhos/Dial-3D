@@ -26,7 +26,7 @@ Le programme s'enregistre tout seul et peut aussi être modifié dans VS Code.
 
 ## Projets
 
-Un projet est un dossier de fichiers, en MicroPython ou en C et C++. Il y a deux usages : « Cours », où l'éditeur explique une erreur sans donner la correction, et « Personnel ou entreprise », où il propose aussi des corrections.
+Un projet est un dossier de fichiers, en MicroPython, en C et C++, ou avec les deux. Il y a deux usages : « Cours », où l'éditeur explique une erreur sans donner la correction, et « Personnel ou entreprise », où il propose aussi des corrections.
 
 - **Écrire :** onglets, recherche, complétion des fonctions du Dial, erreurs soulignées et expliquées en français, documentation au survol, F12 pour aller à la définition.
 - **Projet :** renommer, exporter ou importer un `.zip`, garder une version, comparer, revenir en arrière. Un `.ino` importé devient un projet complet.

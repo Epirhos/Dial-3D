@@ -1,6 +1,7 @@
 // Fenêtre « Vraie carte » : essai d'un projet MicroPython, compilation et envoi d'un projet C ou C++.
 import { callApi } from "./api.js";
 import { explain, parseBuild } from "./error_hints.js";
+import { pythonFiles } from "./project_files.js";
 import { createRepl } from "./micropython_repl.js";
 import { ask } from "./shell.js";
 
@@ -64,7 +65,7 @@ export function createBoard({ project, texts, save, showProblems }) {
 
   // ---------- MicroPython ----------
   async function runPython() {
-    const files = texts();
+    const files = pythonFiles(texts());
     ({ session } = await callApi("serial-open", { port: $("board-port").value }));
     const mine = session, inbox = [];
     repl = createRepl({

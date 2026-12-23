@@ -112,7 +112,7 @@ Chaque entrée donne le choix, sa raison et l'alternative écartée.
 
 **47. Un projet est un dossier PlatformIO.** Il s'ouvre ailleurs sans conversion. L'étudiant n'est pas enfermé dans Dial 3D.
 
-**48. Un langage par projet, C et C++ mélangés.** MicroPython et C++ ne tournent jamais ensemble sur la carte.
+**48. Un projet peut avoir deux programmes, un par langage.** Les langages se lisent dans les fichiers (`main.py`, `src/*.cpp`) : aucun réglage ne peut mentir. « Lancer » suit le fichier regardé, et le même test juge les deux programmes. Ils ne tournent jamais ensemble : la carte n'a qu'un firmware à la fois.
 
 **49. L'aide décrit le Dial simulé.** Elle lit les mêmes modules que le banc : elle ne propose pas une fonction qui échouerait au lancement.
 

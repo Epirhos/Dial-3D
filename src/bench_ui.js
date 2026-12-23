@@ -5,6 +5,7 @@ import { TRANSITIONS_PER_DETENT } from "../bench/runtime.js";
 import { createRing } from "./dial_control.js";
 import { createSensors } from "./sensors_ui.js";
 import { createEditor } from "./code_editor.js";
+import { pythonFiles } from "./project_files.js";
 import { createBoard } from "./board_ui.js";
 import { createDialScreen } from "./dial_screen.js";
 import { callApi } from "./api.js";
@@ -43,12 +44,13 @@ export async function createBench(view) {
     pre.scrollTop = pre.scrollHeight;
   }
   const PANES = { "show-console": "serial-log", "show-problems": "problems", "show-results": "scenario-results" };
+  const showInput = () => { $("serial-form").hidden = $("serial-log").hidden || editor?.project.language !== "cpp"; }; // le banc MicroPython ne lit pas encore le port série
   function showOutput(tab) {
     for (const [button, pane] of Object.entries(PANES)) {
       $(button).setAttribute("aria-pressed", button === tab);
       $(pane).hidden = button !== tab;
     }
-    $("serial-form").hidden = tab !== "show-console" || editor?.project.language !== "cpp"; // le banc MicroPython ne lit pas encore le port série
+    showInput();
   }
   // ---------- Problèmes ----------
   let live = [], general = []; // erreurs situées dans un fichier, et erreurs sans ligne
@@ -67,8 +69,7 @@ export async function createBench(view) {
     }));
   }
   // Montre les erreurs trouvées en lançant, avec une explication quand elle est connue.
-  function report(found) {
-    const { language } = editor.project;
+  function report(found, language = program?.language) {
     const explained = found.map((p) => { const hint = explain(language, p.message); return hint ? { ...p, message: `${hint}\n${p.message}` } : p; });
     general = explained.filter((p) => !p.line);
     editor.setProblems(explained);
@@ -124,7 +125,7 @@ export async function createBench(view) {
       showPower(m.on, m.hold);
       ring.show(m.encoder);
       view.rotatePart("bague", (-m.encoder * Math.PI * 2) / 64);
-      say(m.on ? "Programme en marche." : power().battery ? "Dial éteint. Maintiens WAKE pour l'allumer." : "Dial éteint. Branche le câble USB ou la batterie.");
+      say(m.on ? `Programme en marche${editor.project.languages.length > 1 ? ` : ${LABEL[program.language]}` : ""}.` : power().battery ? "Dial éteint. Maintiens WAKE pour l'allumer." : "Dial éteint. Branche le câble USB ou la batterie.");
     },
     serial(m) { log(m.text); },
     crash(m) {
@@ -154,23 +155,23 @@ export async function createBench(view) {
   }
 
   // Enregistre, puis prépare le programme. Renvoie faux si le C++ ne compile pas.
-  async function prepare() {
+  async function prepare(language = editor.project.language) {
     stop();
     $("serial-log").textContent = "";
     report([]);
     await editor.save();
     if (await editor.offerCpp()) return false;
-    const { language, id } = editor.project;
+    const { id } = editor.project;
     if (language === "python") {
       modules ??= Object.fromEntries(await Promise.all(MODULES.map(async (name) => [name, await (await fetch(`bench/micropython/${name}.py`)).text()])));
-      program = { language, source: editor.texts(), modules };
+      program = { language, source: pythonFiles(editor.texts()), modules };
       return true;
     }
     say("Compilation en cours. La toute première dure environ une demi-minute.");
     const { ok, messages } = await callApi("build", { project: id });
     if (messages) log(messages + "\n");
     const found = parseBuild(messages, id === "@cpp" ? "src/" : "");
-    report(found);
+    report(found, language);
     if (!ok) {
       showOutput(found.length ? "show-problems" : "show-console");
       $("serial-log").scrollTop = 0; // la première erreur explique souvent les suivantes
@@ -235,7 +236,7 @@ export async function createBench(view) {
       list.append(...(error ? [{ but: `Test illisible : ${error}` }] : essais).map(({ but }) => Object.assign(document.createElement("li"), { textContent: but })));
       return [title, list];
     });
-    $("scenario-results").replaceChildren(note(isExercise ? `Ton programme ${LABEL[language]} doit faire ceci. « Vérifier l'exercice » joue les gestes à ta place.` : "« Lancer mes tests » joue les gestes décrits dans le dossier tests."), ...content);
+    $("scenario-results").replaceChildren(note(isExercise ? `Ton programme ${LABEL[language]} doit faire ceci. « Vérifier l'exercice » joue les gestes à ta place.` : "« Lancer mes tests » joue les gestes décrits dans le dossier tests" + (editor.project.languages.length > 1 ? ", pour les deux programmes." : ".")), ...content);
   }
 
   const run = () => $("run").disabled || busy(async () => { if (await prepare()) { showOutput("show-console"); launch(); if (innerWidth <= 900) $("ring").scrollIntoView({ block: "center" }); } });
@@ -243,12 +244,22 @@ export async function createBench(view) {
   $("stop").onclick = () => { stop(); say("Programme arrêté."); };
   for (const tab of Object.keys(PANES)) $(tab).onclick = () => showOutput(tab);
   $("run-tests").onclick = () => busy(async () => {
-    if (!(await prepare())) return;
+    const { languages, language } = editor.project, scenarios = await readScenarios();
+    let fresh = true; // les résultats remplacent l'énoncé au premier programme prêt
+    // Le programme choisi passe en dernier : c'est lui qui reste en marche.
+    for (const each of [...languages.filter((other) => other !== language), language]) {
+      if (!(await check(each, scenarios.filter((s) => !s.langage || s.langage === each), languages.length > 1, fresh))) return;
+      fresh = false;
+    }
+    launch();
+  });
+  async function check(language, scenarios, both, fresh) {
+    if (!(await prepare(language))) return false;
+    if (fresh) $("scenario-results").textContent = "";
     showOutput("show-results");
-    const scenarios = await readScenarios();
     say("Vérification en cours.");
-    $("scenario-results").textContent = "";
-    for (const scenario of scenarios) {
+    for (const source of scenarios) {
+      const scenario = both ? { ...source, nom: `${source.nom}, en ${LABEL[language]}` } : source;
       if (scenario.error) { RECEIVE.scenario({ name: scenario.nom, results: [{ ok: false, but: "Lire le fichier de test", detail: scenario.error }] }); continue; }
       await new Promise((done) => {
         const failed = (message) => { RECEIVE.scenario({ name: scenario.nom, results: [{ ok: false, but: "Exécuter le programme", detail: message }] }); finish(); };
@@ -259,8 +270,8 @@ export async function createBench(view) {
         tester.postMessage({ type: "scenario", ...program, scenario });
       });
     }
-    launch();
-  });
+    return true;
+  }
 
   const turn = (transitions) => post({ type: "turn", transitions });
   $("turn-left").onclick = () => turn(-TRANSITIONS_PER_DETENT);
@@ -295,6 +306,7 @@ export async function createBench(view) {
     onError: fail,
     onProblems(list) { live = list; drawProblems(); },
     // « fresh » : un autre projet vient de s'ouvrir. Sinon, seule la liste des fichiers a changé.
+    onProgram: showInput,
     onOpen(project, fresh) {
       queueMicrotask(() => editor && showGoals().catch(fail));
       if (!fresh) return;
@@ -302,7 +314,7 @@ export async function createBench(view) {
       general = [];
       drawProblems();
       showOutput("show-console");
-      $("serial-form").hidden = project.language !== "cpp";
+      showInput();
       $("serial-log").textContent = "";
       $("go-to-error").hidden = true;
       say("Clique sur Lancer pour démarrer le programme.");

@@ -4,6 +4,7 @@ const SCHEMA = {
   type: "object", required: ["nom", "alimentation", "essais"], additionalProperties: false,
   properties: {
     nom: { type: "string", description: "Titre du test" },
+    langage: { enum: ["python", "cpp"], description: "Seulement si le test ne concerne qu'un des deux programmes" },
     alimentation: { type: "object", required: ["usb", "batterie"], properties: { usb: { type: "boolean" }, batterie: { type: "boolean" } } },
     essais: { type: "array", items: {
       type: "object", required: ["action", "but"], additionalProperties: false,

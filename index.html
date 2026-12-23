@@ -36,6 +36,7 @@
       <button id="project-button" type="button" class="secondary" popovertarget="project-menu">Projet</button>
       <div id="project-menu" popover>
         <button id="show-versions" type="button">Versions</button>
+        <button id="add-language" type="button" hidden>Ajouter un programme</button>
         <button id="import-project" type="button">Importer</button>
         <button id="export-project" type="button">Exporter en .zip</button>
         <button id="rename-project" type="button">Renommer</button>
@@ -52,6 +53,7 @@
 
     <section class="files" aria-label="Fichiers du projet">
       <div class="files-bar"><span id="project-language"></span><button id="new-file" type="button" class="plain">Ajouter</button></div>
+      <label id="program-choice" class="stack" hidden>Programme à lancer <select id="program"></select></label>
       <ul id="file-list"></ul>
       <p id="help-state" class="muted" role="status"></p>
     </section>

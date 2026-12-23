@@ -10,7 +10,7 @@ import { MODULES } from "../bench/python_modules.js";
 import { PythonDial, runPythonScenario } from "../bench/python_runtime.js";
 import { runScenario } from "../bench/runtime.js";
 import { explain, parseBuild, parseTraceback } from "../src/error_hints.js";
-import { STARTS, arrangeImport, checkName, checkPath, cleanName, freeName, looksLikeCpp } from "../src/project_files.js";
+import { STARTS, arrangeImport, checkName, checkPath, cleanName, freeName, languageOf, languagesOf, looksLikeCpp, pythonFiles } from "../src/project_files.js";
 import { readZip, writeZip } from "../src/zip.js";
 
 const root = join(import.meta.dirname, "..");
@@ -74,6 +74,21 @@ test("le projet complet passe son propre test, en MicroPython et en C avec C++",
   good(runScenario(module, scenario));
 });
 
+test("un projet à deux langages : le même test juge les deux programmes", { skip: noCompiler }, async () => {
+  const [label] = Object.keys(STARTS.both), files = template("both", label), scenario = JSON.parse(files["tests/compteur.json"]);
+  assert.deepEqual(languagesOf(Object.keys(files), "python"), ["python", "cpp"]);
+  const { messages, module } = await compile(files), forPython = pythonFiles(files);
+  assert.equal(messages, "");
+  for (const results of [runScenario(module, scenario), await runPythonScenario(forPython, modules, scenario)]) assert.ok(results.length === 5 && results.every((r) => r.ok), JSON.stringify(results));
+  assert.deepEqual(Object.keys(forPython).sort(), ["LISEZMOI.md", "compteur.py", "main.py", "tests/compteur.json"]);
+  assert.deepEqual(arrangeImport(files, "INI").files, files, "un export se réimporte à l'identique");
+});
+test("les langages d'un projet se lisent dans ses fichiers", () => {
+  assert.deepEqual(languagesOf(["main.py", "lib/a.c"], "cpp"), ["python"]);
+  assert.deepEqual(languagesOf(["src/jeu.cc", "extra_script.py"], "python"), ["cpp"]);
+  assert.deepEqual(languagesOf(["notes.md"], "cpp"), ["cpp"]);
+  assert.deepEqual(["a.PY", "b.h", "c.json", ""].map(languageOf), ["python", "cpp", null, null]);
+});
 test("chaque modèle C++ compile, et un .c peut utiliser les fonctions Arduino", { skip: noCompiler }, async () => {
   const labels = Object.keys(STARTS.cpp).filter((label) => label !== FULL.cpp);
   const all = [...labels.map((label) => template("cpp", label)), { "src/a.c": "#include <Arduino.h>\nvoid clignote(void) { pinMode(1, OUTPUT); digitalWrite(1, HIGH); delay(5); }\n", "src/main.cpp": "#include <M5Dial.h>\nextern \"C\" void clignote(void);\nvoid setup() { clignote(); }\nvoid loop() {}\n" }];

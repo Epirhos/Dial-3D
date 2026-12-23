@@ -2,7 +2,7 @@
 import { callApi, readText } from "./api.js";
 import { createLanguageHelp } from "./language_help.js";
 import { loadMonaco } from "./monaco.js";
-import { EXERCISES, LANGUAGES, STARTS, arrangeImport, checkName, checkPath, cleanName, freeName, looksLikeCpp, mainFile } from "./project_files.js";
+import { BOTH, EXERCISES, LANGUAGES, STARTS, arrangeImport, checkName, checkPath, cleanName, freeName, languageOf, languagesOf, looksLikeCpp, mainFile } from "./project_files.js";
 import { ask, askForm } from "./shell.js";
 import { createVersions } from "./versions_ui.js";
 import { readZip, writeZip } from "./zip.js";
@@ -13,14 +13,14 @@ const SAVE_DELAY_MS = 700, HELP_DELAY_MS = 400, MAX_IMPORT = 8e6;
 const BUILD = "compilation"; // erreurs trouvées en lançant, distinctes de l'aide pendant la frappe
 const START_FOLDERS = ["src", "include", "lib"];
 
-export async function createEditor({ onOpen, onRun, onError, onProblems }) {
+export async function createEditor({ onOpen, onProgram, onRun, onError, onProblems }) {
   const monaco = await loadMonaco();
   const code = monaco.editor.create($("code"), {
     model: null, theme: "dial", automaticLayout: true, minimap: { enabled: false }, fontFamily: '"Cascadia Mono", Consolas, monospace', fontSize: 14, fontLigatures: false,
     scrollBeyondLastLine: false, mouseWheelZoom: true, fixedOverflowWidgets: true, padding: { top: 10 }, stickyScroll: { enabled: false }, tabSize: 2,
     accessibilityHelpUrl: "", ariaLabel: "Programme. Échap puis Tab pour quitter l'éditeur.",
   });
-  let project = null; // { name, language, kind, files: Map(chemin -> { model, saved, view }) }
+  let project = null; // { name, language : programme choisi, languages, kind, files: Map(chemin -> { model, saved, view }) }
   let projects = [], tabs = [], active = "", library = null; // library : fichier de librairie, en lecture seule
   let timer = 0, saving = null, helpTimer = 0;
 
@@ -31,13 +31,21 @@ export async function createEditor({ onOpen, onRun, onError, onProblems }) {
   const showSaved = (failed = false) => { $("save-state").textContent = failed ? "Non enregistré" : anyDirty() ? "Enregistrement…" : "Enregistré"; };
 
   // ---------- Aide pendant la frappe ----------
-  const help = createLanguageHelp(monaco, { onStatus: (text) => { $("help-state").textContent = text; }, onLibrary: openLibrary });
+  const status = {}, showStatus = () => { $("help-state").textContent = [...new Set(Object.values(status))].filter(Boolean).join(". "); };
+  const helpers = Object.keys(LANGUAGES).map((language) => [language, createLanguageHelp(monaco, language, { onStatus: (text) => { status[language] = text; showStatus(); }, onLibrary: openLibrary })]);
+  const help = {
+    stop() { for (const [language, helper] of helpers) { helper.stop(); status[language] = ""; } showStatus(); },
+    opened: (path, model) => helpers.forEach(([, helper]) => helper.opened(path, model)),
+    changed: (path, model) => helpers.forEach(([, helper]) => helper.changed(path, model)),
+  };
   function restartHelp() {
     clearTimeout(helpTimer);
     if (!project) return;
-    const { name, language, kind, files } = project;
-    helpTimer = setTimeout(() => help.start({ name, language, kind, models: () => [...files].map(([path, { model }]) => ({ path, model })) })
-      .catch(() => { $("help-state").textContent = "Aide indisponible"; }), HELP_DELAY_MS);
+    const { name, languages, kind, files } = project;
+    helpTimer = setTimeout(() => {
+      help.stop();
+      for (const [language, helper] of helpers) if (languages.includes(language)) helper.start({ name, kind, models: () => [...files].map(([path, { model }]) => ({ path, model })) }).catch(() => { status[language] = "Aide indisponible"; showStatus(); });
+    }, HELP_DELAY_MS);
   }
   // Les fichiers du simulateur se lisent : l'étudiant voit ce que fait vraiment une fonction.
   async function openLibrary(uri) {
@@ -91,10 +99,30 @@ export async function createEditor({ onOpen, onRun, onError, onProblems }) {
     code.setModel(file?.model ?? library);
     if (file) { code.restoreViewState(file.view); help.opened(path, file.model); }
     $("empty-editor").hidden = Boolean(file || library);
+    project.languages = project.name in EXERCISES ? [project.language] : languagesOf(paths(), project.language);
+    choose(languageOf(path));
     drawTabs();
     drawFiles();
     localStorage.setItem(`dial.tabs.${project.name}`, JSON.stringify({ tabs, active }));
   }
+  // « Lancer » suit le fichier regardé : on n'exécute jamais un autre programme que celui qu'on a sous les yeux.
+  function choose(wanted) {
+    const { languages, language } = project;
+    project.language = languages.includes(wanted) ? wanted : languages.includes(language) ? language : languages[0];
+    const both = languages.length > 1;
+    $("project-language").textContent = both ? "Fichiers" : LANGUAGES[project.language];
+    $("program-choice").hidden = !both;
+    $("program").value = project.language;
+    $("add-language").hidden = both || project.name in EXERCISES;
+    $("add-language").textContent = `Ajouter un programme ${LANGUAGES[otherLanguage()]}`;
+    if (project.language !== language) onProgram();
+  }
+  const otherLanguage = () => (project.language === "python" ? "cpp" : "python");
+  $("program").replaceChildren(...Object.entries(LANGUAGES).map(([id, label]) => new Option(label, id)));
+  $("program").onchange = () => {
+    const wanted = $("program").value, main = mainFile(wanted);
+    show(project.files.has(main) ? main : paths().find((path) => languageOf(path) === wanted));
+  };
   const place = (line, column) => { code.setPosition({ lineNumber: line, column }); code.revealLineInCenter(line); code.focus(); };
   function goTo(path, line = 1, column = 1) { if (project.files.has(path)) { show(path); place(line, column); } }
 
@@ -195,7 +223,7 @@ export async function createEditor({ onOpen, onRun, onError, onProblems }) {
     help.stop();
     if (project) for (const path of paths()) dropFile(path);
     monaco.editor.getModels().filter((m) => m.uri.scheme === "librairie").forEach((m) => m.dispose());
-    project = { name, language, kind, files: new Map() };
+    project = { name, language, languages: [language], kind, files: new Map() };
     [tabs, active, library] = [[], "", null];
     for (const [path, text] of Object.entries(files)) addFile(path, text);
     let last = {};
@@ -205,7 +233,6 @@ export async function createEditor({ onOpen, onRun, onError, onProblems }) {
     show(first ?? "");
     localStorage.setItem("dial.project", name);
     drawProjects();
-    $("project-language").textContent = LANGUAGES[language];
     $("rename-project").disabled = $("delete-project").disabled = name in EXERCISES;
     showSaved();
     onOpen(project, true);
@@ -238,12 +265,17 @@ export async function createEditor({ onOpen, onRun, onError, onProblems }) {
       title: "Nouveau projet", action: "Créer",
       fields: [
         { id: "name", label: "Nom", value: freeName("Mon projet", names()), check: (value) => checkName(value, names()) },
-        { id: "language", label: "Langage", options: LANGUAGES, value: project.language },
+        { id: "language", label: "Langage", options: { ...LANGUAGES, both: BOTH }, value: project.language },
         { id: "kind", label: "Usage", options: { personnel: "Personnel ou entreprise", cours: "Cours" }, value: "personnel" },
         { id: "start", label: "Partir de", options: ({ language }) => Object.fromEntries(Object.keys(STARTS[language]).map((label) => [label, label])) },
       ],
     });
-    if (answer) await create(answer.name, answer.language, answer.kind, await readStart(STARTS[answer.language][answer.start]));
+    if (answer) await create(answer.name, answer.language === "both" ? "python" : answer.language, answer.kind, await readStart(STARTS[answer.language][answer.start]));
+  });
+  $("add-language").onclick = act(async () => {
+    const language = otherLanguage(), files = await readStart(STARTS[language]["Projet vide"]), main = mainFile(language);
+    for (const [path, text] of Object.entries(files)) if (!project.files.has(path)) await addNew(path, text);
+    show(main);
   });
   $("rename-project").onclick = act(async () => {
     await refreshList();

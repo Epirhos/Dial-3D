@@ -3,7 +3,7 @@
 Dial 3D simule le M5Stack Dial v1.1 : tu peux le programmer, le démonter et l'apprendre sans en posséder un. Ce guide explique chaque élément de l'écran. Les numéros renvoient aux images.
 
 - [Premiers pas](#premiers-pas)
-- [Programmer](#programmer) : [projets](#créer-un-projet), [éditeur](#écrire), [erreurs](#comprendre-une-erreur), [versions](#garder-une-version), [tests](#écrire-un-test)
+- [Programmer](#programmer) : [projets](#créer-un-projet), [deux langages](#mélanger-les-langages), [éditeur](#écrire), [erreurs](#comprendre-une-erreur), [versions](#garder-une-version), [tests](#écrire-un-test)
 - [Le Dial simulé](#le-dial-simulé)
 - [Vraie carte](#vraie-carte)
 - [Explorer en 3D](#explorer-en-3d)
@@ -29,7 +29,7 @@ Le bandeau du haut donne les quatre espaces : **Programmer**, **Explorer en 3D**
 | 1 | **Fichiers** | Montre ou cache la liste des fichiers. |
 | 2 | **Projet ouvert** | Passe d'un projet à l'autre. « Cours » contient les deux exercices et les essais des cours, « Mes projets » contient les tiens. |
 | 3 | **Nouveau projet** | Crée un projet. |
-| 4 | **Projet** | Menu : Versions, Importer, Exporter en .zip, Renommer, Supprimer. |
+| 4 | **Projet** | Menu : Versions, Ajouter un programme dans l'autre langage, Importer, Exporter en .zip, Renommer, Supprimer. |
 | 5 | **État** | Indique si ton travail est enregistré. L'enregistrement est automatique. |
 | 6 | **Lancer mes tests** | Joue les tests du projet. Dans un exercice, le bouton s'appelle « Vérifier l'exercice ». |
 | 7 | **Arrêter** | Arrête le programme. |
@@ -48,7 +48,7 @@ Le bandeau du haut donne les quatre espaces : **Programmer**, **Explorer en 3D**
 ![La fenêtre Nouveau projet](docs/images/nouveau-projet.png)
 
 - **Nom :** lettres, chiffres, espaces, `_` et `-`, 40 caractères au plus.
-- **Langage :** MicroPython, ou C / C++ avec les librairies Arduino et M5Stack. Un projet a un seul langage ; le C et le C++ peuvent se mélanger.
+- **Langage :** MicroPython, C / C++ avec les librairies Arduino et M5Stack, ou [les deux](#mélanger-les-langages).
 - **Usage :** en « Cours », une erreur est expliquée sans correction automatique, pour que tu la trouves. En « Personnel ou entreprise », l'éditeur propose aussi des corrections quand il en connaît une.
 - **Partir de :** un projet vide, un projet complet avec un test, la bague, ou les capteurs. Pour débuter, prends « Projet complet ».
 
@@ -68,6 +68,20 @@ Un projet C++ est un projet PlatformIO ordinaire : il s'ouvre aussi dans VS Code
 **Supprimer :** le projet va dans le dossier `corbeille`. Tu peux l'y reprendre.
 
 **Où sont mes projets ?** Dans `Documents\Dial 3D\projets`. Une mise à jour ou une désinstallation ne les supprime pas.
+
+### Mélanger les langages
+
+![Un projet à deux langages, avec le même test réussi en C++ et en MicroPython](docs/images/deux-langages.png)
+
+Un projet peut contenir un programme MicroPython et un programme C / C++. Choisis « MicroPython et C / C++ » en le créant, ou utilise **Projet**, puis « Ajouter un programme C / C++ » (ou MicroPython) dans un projet existant.
+
+- **Programme à lancer**, au-dessus des fichiers, montre celui que « Lancer » va démarrer. Il suit le fichier que tu regardes.
+- L'aide pendant la frappe marche pour les deux langages en même temps.
+- « Lancer mes tests » joue chaque test sur les deux programmes. Tu vois ainsi s'ils se comportent pareil.
+- Un test qui ne concerne qu'un programme l'indique avec `"langage": "python"` ou `"langage": "cpp"`.
+- Le C et le C++ se mélangent aussi dans un même programme.
+
+Les deux programmes ne tournent pas en même temps, et l'un ne peut pas appeler l'autre : le Dial n'a qu'un firmware à la fois. C'est utile pour comparer, pour apprendre, ou pour passer un projet d'un langage à l'autre.
 
 ### Écrire
 
@@ -123,7 +137,7 @@ Un test est un fichier `.json` dans `tests/`. Il décrit des gestes et ce que le
 | `son` | `true` si un bip est attendu |
 | `allume` | `true` si le Dial doit être allumé |
 
-`but` est la phrase affichée dans le résultat.
+`but` est la phrase affichée dans le résultat. `langage`, à côté de `nom`, est facultatif : voir [Mélanger les langages](#mélanger-les-langages).
 
 ## Le Dial simulé
 
