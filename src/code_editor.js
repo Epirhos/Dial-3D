@@ -321,11 +321,14 @@ export async function createEditor({ onOpen, onProgram, onRun, onError, onProble
       if (/\.zip$/i.test(file.name)) for (const [path, data] of Object.entries(await readZip(bytes))) add(path, data);
       else add(file.name, bytes);
     }
-    const { language, files, skipped } = arrangeImport(incoming, await readText("bench/templates/platformio.ini"));
+    const { language, files, skipped, outside } = arrangeImport(incoming, await readText("bench/templates/platformio.ini"));
     if (!language) throw new Error("aucun programme C, C++ ou Python dans ces fichiers");
     await refreshList();
     await create(freeName(cleanName(chosen[0].name.replace(/\.[^.]+$/, "")), names()), language, "personnel", files);
-    if (skipped.length) await ask("Projet importé", `Fichiers laissés de côté, car ce ne sont pas des textes acceptés : ${skipped.slice(0, 8).join(", ")}${skipped.length > 8 ? "…" : ""}`, "D'accord", "Fermer");
+    const few = (list) => `${list.slice(0, 8).join(", ")}${list.length > 8 ? "…" : ""}`, notes = [];
+    if (outside.length) notes.push(`Seul le programme du Dial est importé. Laissés de côté : ${few(outside)}.`);
+    if (skipped.length) notes.push(`Ces fichiers ne sont pas des textes acceptés : ${few(skipped)}.`);
+    if (notes.length) await ask("Projet importé", notes.join(" "), "D'accord", "Fermer");
   });
 
   // ---------- Fichiers du projet ----------

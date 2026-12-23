@@ -75,6 +75,10 @@ export function arrangeImport(incoming, platformio = "") {
   const top = entries[0]?.[0].split("/")[0];
   if (entries.every(([path]) => path.startsWith(`${top}/`)) && !["src", "lib", "include"].includes(top)) entries = entries.map(([path, text]) => [path.slice(top.length + 1), text]);
   entries = entries.filter(([path]) => !path.split("/").some((part) => part.startsWith(".") || part === "__MACOSX"));
+  // Dépôt complet, avec par exemple un logiciel PC à côté : le programme du Dial est le dossier de platformio.ini.
+  const base = entries.map(([path]) => path).filter((path) => path.endsWith("platformio.ini")).sort((a, b) => a.split("/").length - b.split("/").length)[0]?.slice(0, -"platformio.ini".length) ?? "";
+  const outside = [...new Set(entries.filter(([path]) => !path.startsWith(base)).map(([path]) => path.split("/")[0]))];
+  entries = entries.filter(([path]) => path.startsWith(base)).map(([path, text]) => [path.slice(base.length), text]);
   const usable = ([path, text]) => text !== null && (SKETCH.test(path) || !checkPath(path));
   const skipped = entries.filter((entry) => !usable(entry)).map(([path]) => path), files = {};
   const kept = entries.filter(usable).map(([path, text]) => [path, text.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n")]);
@@ -83,10 +87,10 @@ export function arrangeImport(incoming, platformio = "") {
   if (onlyPython && looksLikeCpp(kept[0][1])) kept[0][0] = "main.cpp"; // du C++ enregistré par erreur en .py
   const isCpp = kept.some(([path]) => CODE.test(path) || SKETCH.test(path));
   if (!isCpp) {
-    if (!kept.some(([path]) => /\.py$/i.test(path))) return { language: "", files, skipped };
+    if (!kept.some(([path]) => /\.py$/i.test(path))) return { language: "", files, skipped, outside };
     for (const [path, text] of kept) files[path] = text;
-    if (onlyPython) return { language: "python", files: { "main.py": kept[0][1] }, skipped };
-    return { language: "python", files, skipped };
+    if (onlyPython) return { language: "python", files: { "main.py": kept[0][1] }, skipped, outside };
+    return { language: "python", files, skipped, outside };
   }
   const hasSource = kept.some(([path]) => path.startsWith("src/"));
   const sketches = kept.filter(([path]) => SKETCH.test(path)).sort((a, b) => /setup\s*\(/.test(b[1]) - /setup\s*\(/.test(a[1]));
@@ -98,5 +102,5 @@ export function arrangeImport(incoming, platformio = "") {
   const code = Object.keys(files).filter((path) => /^src\/[^/]+\.(cpp|cc)$/i.test(path));
   if (code.length === 1 && code[0] !== "src/main.cpp") { files["src/main.cpp"] = files[code[0]]; delete files[code[0]]; }
   files["platformio.ini"] ??= platformio;
-  return { language: "cpp", files, skipped };
+  return { language: "cpp", files, skipped, outside };
 }

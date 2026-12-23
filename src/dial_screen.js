@@ -1,5 +1,6 @@
 // Dessine sur un canvas 240 × 240 les ordres envoyés par le firmware.
-// Le texte utilise une police du système : sa forme est proche de la vraie, pas identique.
+import { drawText } from "../bench/text.js";
+
 const SIZE = 240;
 const rgb = (c) => [((c >> 11) & 31) * 255 / 31, ((c >> 5) & 63) * 255 / 63, (c & 31) * 255 / 31];
 const css = (c) => `rgb(${rgb(c).join(" ")})`;
@@ -46,7 +47,7 @@ export function createDialScreen(canvas) {
       front.drawImage(cut, a, b);
     }
   }
-  const setBrightness = (value) => { canvas.style.filter = `brightness(${0.25 + 0.75 * Math.min(1, value / 127)})`; };
+  const setBrightness = (value) => { canvas.style.filter = `brightness(${value ? 0.25 + 0.75 * Math.min(1, value / 127) : 0})`; }; // 0 : rétroéclairage coupé
 
   const SHAPES = [
     (value) => setBrightness(value),
@@ -63,15 +64,9 @@ export function createDialScreen(canvas) {
     (...v) => { arc(...v); c.stroke(); },
     (quarter) => { front.setTransform([1, 0, -1, 0][quarter], [0, 1, 0, -1][quarter], [0, -1, 0, 1][quarter], [1, 0, -1, 0][quarter], [0, SIZE, SIZE, 0][quarter], [0, 0, SIZE, SIZE][quarter]); },
   ];
-  function text(value, x, y, datum, scale, fg, bg) {
-    const width = value.length * 6 * scale, height = 8 * scale;
-    const left = x - ((datum & 3) * width) / 2, top = y - ((datum >> 2) * height) / 2;
-    if (bg >= 0) { c.fillStyle = css(bg); c.fillRect(left, top, width, height); }
-    c.fillStyle = css(fg);
-    c.font = `700 ${10 * scale}px Consolas, monospace`;
-    c.textBaseline = "middle";
-    c.textAlign = "center";
-    [...value].forEach((char, i) => c.fillText(char, left + (i + 0.5) * 6 * scale, top + height / 2));
+  function text(value, x, y, datum, size, fg, bg, font) {
+    const colors = [css(bg), css(fg)];
+    drawText((left, top, width, height, ink) => { c.fillStyle = colors[Number(ink)]; c.fillRect(left, top, width, height); }, font, value, Math.trunc(x), Math.trunc(y), datum, size, bg >= 0);
   }
   clear();
   return {

@@ -37,7 +37,7 @@ def main():
     if APP.exists():
         shutil.rmtree(APP)
     APP.mkdir(parents=True)
-    ignore = shutil.ignore_patterns("__pycache__", "*.py")
+    ignore = shutil.ignore_patterns("__pycache__", "*.py", "*.cmd")
     for folder in ("src", "data", "assets", "vendor", "docs"):
         shutil.copytree(ROOT / folder, APP / folder)
     shutil.copytree(ROOT / "bench", APP / "bench", ignore=lambda d, n: ignore(d, n) if Path(d) == ROOT / "bench" else [])
@@ -64,6 +64,7 @@ def main():
         f"/win32icon:{ROOT / 'desktop/dial3d.ico'}", f"/win32manifest:{ROOT / 'desktop/app.manifest'}",
         "/r:System.Web.Extensions.dll", "/r:System.Management.dll", *(f"/r:{dll}" for dll in dlls), *(str(p) for p in sorted((ROOT / "desktop").glob("*.cs"))),
     ], check=True)
+    subprocess.run([str(CSC), "/nologo", "/target:exe", "/optimize", "/codepage:65001", f"/out:{APP / 'Dial3D-serie.exe'}", str(ROOT / "desktop" / "pipe" / "SerialPipe.cs")], check=True)
     print("Application :", APP / "Dial3D.exe")
     if "--app" not in sys.argv:
         subprocess.run([str(ROOT / "tools" / "inno" / "ISCC.exe"), "/Q", str(ROOT / "desktop" / "installer.iss")], check=True)

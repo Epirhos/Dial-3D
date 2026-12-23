@@ -181,4 +181,5 @@ private:
   unsigned long timeout_ = 1000;
 };
 inline HardwareSerial Serial;
+#include "freertos/queue.h"  // comme sur l'ESP32
 #endif  // __cplusplus

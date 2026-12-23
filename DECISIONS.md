@@ -137,3 +137,17 @@ Chaque entrée donne le choix, sa raison et l'alternative écartée.
 ## Guide
 
 **58. Un seul fichier, `GUIDE.md`,** pour le dépôt et pour l'application. Deux copies finiraient par se contredire. Un test vérifie ses liens, ses images, et que chaque bouton y est expliqué.
+
+## Projets à plusieurs appareils
+
+**59. La radio est simulée entre les Dials de la page, pas avec un vrai réseau.** Chaque Dial tourne dans son Worker et la page porte les paquets. Seul ESP-NOW existe : `WiFi.begin()` provoque une erreur de compilation. Limite : aucun paquet ne se perd tout seul.
+
+**60. Un seul Dial est grand et reçoit les gestes.** Quatre panneaux complets ne tiendraient pas sur un portable. Les autres restent visibles en petit, donc la synchronisation se voit.
+
+**61. La veille profonde détruit l'instance du programme.** C'est ce que fait la puce : la mémoire est perdue. Un programme qui oublie de sauvegarder est donc pris en faute ici. Sur batterie, HOLD doit être figé, comme le demande Espressif.
+
+**62. Les polices sont celles de M5GFX, converties point par point.** Une police du système, plus large, faisait croire à des textes coupés. Sans carte, l'étudiant aurait corrigé un écran juste.
+
+**63. Un logiciel du PC se relie par une adresse locale, à la demande.** Un faux port COM demanderait un pilote et des droits administrateur. Un petit programme sert de relais pour les logiciels qui lisent une entrée standard. L'adresse n'est ouverte que si la case est cochée, et reste invisible du réseau.
+
+**64. L'import suit `platformio.ini`.** Un dépôt contient souvent aussi un logiciel PC et des documents. Seul le programme du Dial est pris, et la page dit ce qu'elle a laissé.

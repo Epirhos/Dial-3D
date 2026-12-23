@@ -1,6 +1,7 @@
 // Exécute un programme MicroPython sur le Dial simulé, avec l'interpréteur officiel.
 // Le programme garde la main (while True) : c'est lui qui fait avancer le temps, par advance().
 import { loadMicroPython } from "../vendor/micropython/micropython.mjs";
+import { textWidth } from "./text.js";
 import { SENSOR_NAMES } from "./sensors.js";
 import { DialRuntime, scenarioSteps } from "./runtime.js";
 
@@ -48,6 +49,7 @@ export class PythonDial extends DialRuntime {
       tone: (frequency, ms) => { this.tones.push([frequency, ms]); },
       draw: (...args) => { this.draws.push(["shape", ...args]); },
       text: (text, ...style) => { this.lastText = text; this.draws.push(["text", text, ...style]); },
+      text_width: (text, font, size, cursor) => textWidth(font, text, size, cursor),
       nvs_get: (key) => this.nvs.get(key) ?? null,
       nvs_put: (key, value) => { this.nvs.set(key, value); },
       nvs_remove: (key) => { this.nvs.delete(key); },

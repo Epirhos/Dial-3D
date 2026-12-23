@@ -1,5 +1,4 @@
 // Espace « Programmer » : lance le programme C++ ou MicroPython et transmet les gestes.
-import { SharedInput } from "../bench/shared_input.js";
 import { MODULES } from "../bench/python_modules.js";
 import { TRANSITIONS_PER_DETENT } from "../bench/runtime.js";
 import { createRing } from "./dial_control.js";
@@ -7,7 +6,8 @@ import { createSensors } from "./sensors_ui.js";
 import { createEditor } from "./code_editor.js";
 import { pythonFiles } from "./project_files.js";
 import { createBoard } from "./board_ui.js";
-import { createDialScreen } from "./dial_screen.js";
+import { createDials } from "./dials.js";
+import { createPcLink } from "./pc_link_ui.js";
 import { callApi } from "./api.js";
 import { explain, parseBuild, parseTraceback } from "./error_hints.js";
 
@@ -17,34 +17,38 @@ const FROZEN = {
   cpp: "Programme bloqué : loop() ou setup() ne se termine jamais. Cherche une boucle sans fin.",
   python: "Programme bloqué : une boucle n'appelle ni M5.update() ni time.sleep_ms().",
 };
-const SERIAL_LIMIT = 20000;
 const SCENARIOS = ["jalon-1", "batterie"];
 const LABEL = { python: "MicroPython", cpp: "C++" };
 
 export async function createBench(view) {
-  const canvas = $("dial-screen");
-  const screen = createDialScreen(canvas);
-  let editor = null;
-  let worker = null, program = null, input = null, modules = null, nvs = new Map(), watchdog = 0, audio = null, stopTone = null, showScreen = null;
+  let editor = null, dials = null, link = null;
+  let program = null, modules = null, audio = null, stopTone = null, showScreen = null;
 
   function say(text, warning = false) {
     if ($("bench-state").textContent === text) return; // un lecteur d'écran relirait le message
     $("bench-state").textContent = text;
     $("bench-state").classList.toggle("warning", warning);
   }
-  function showPower(on, hold) {
-    const text = !on ? "Éteint" : hold ? "Allumé, HOLD = 1" : "Allumé, HOLD = 0";
+  function showPower({ on, hold, asleep }) {
+    const text = asleep ? "En veille profonde" : !on ? "Éteint" : hold ? "Allumé, HOLD = 1" : "Allumé, HOLD = 0";
     if ($("power-state").textContent === text) return;
     $("power-state").textContent = text;
     $("power-state").classList.toggle("on", on);
   }
-  function log(text) {
+  function log(text, dial = dials.active) {
+    dial.write(text);
+    if (dial !== dials.active) return;
     const pre = $("serial-log");
-    pre.textContent = (pre.textContent + text).slice(-SERIAL_LIMIT);
+    pre.textContent = dial.log;
     pre.scrollTop = pre.scrollHeight;
   }
   const PANES = { "show-console": "serial-log", "show-problems": "problems", "show-results": "scenario-results" };
-  const showInput = () => { $("serial-form").hidden = $("serial-log").hidden || editor?.project.language !== "cpp"; }; // le banc MicroPython ne lit pas encore le port série
+  const showInput = () => {
+    const cpp = editor?.project.language === "cpp";
+    dials.allowSeveral(cpp);
+    link.allow(cpp);
+    $("serial-form").hidden = $("serial-log").hidden || !cpp;
+  }; // le banc MicroPython ne lit pas encore le port série
   function showOutput(tab) {
     for (const [button, pane] of Object.entries(PANES)) {
       $(button).setAttribute("aria-pressed", button === tab);
@@ -80,21 +84,17 @@ export async function createBench(view) {
     $("go-to-error").textContent = `Aller à la ligne ${first.line}`;
     $("go-to-error").onclick = () => editor.goTo(first.path, first.line, first.column);
   }
-  const power = () => ({ usb: $("power-usb").checked, battery: $("power-battery").checked });
-  const post = (message) => (input ? input.apply(message) : worker?.postMessage(message));
+  const post = (message) => dials.active.post(message);
 
   function stop() {
-    worker?.terminate();
-    worker = input = null;
+    dials.all.forEach((dial) => dial.stop());
     $("stop").disabled = true;
-    clearTimeout(watchdog);
-    screen.apply([["off"]]);
-    showPower(false, false);
+    showPower(dials.active);
     showScreen?.();
   }
-  function arm(delay = FREEZE_MS) { // sans nouvelle du programme, on l'arrête
-    clearTimeout(watchdog);
-    watchdog = setTimeout(() => {
+  function arm(dial, delay = FREEZE_MS) { // sans nouvelle du programme, on l'arrête
+    clearTimeout(dial.watchdog);
+    dial.watchdog = setTimeout(() => {
       const reason = FROZEN[program.language];
       stop();
       say(reason, true);
@@ -117,17 +117,18 @@ export async function createBench(view) {
   }
 
   const RECEIVE = {
-    frame(m) {
-      arm();
-      nvs = m.nvs;
-      if (m.draws.length) { screen.apply(m.draws); showScreen(); }
+    frame(m, dial) {
+      arm(dial);
+      Object.assign(dial, { nvs: m.nvs, on: m.on, hold: m.hold, asleep: Boolean(m.asleep), encoder: m.encoder });
+      if (m.draws.length) dial.show(m.draws);
       m.tones.forEach(beep);
-      showPower(m.on, m.hold);
-      ring.show(m.encoder);
-      view.rotatePart("bague", (-m.encoder * Math.PI * 2) / 64);
-      say(m.on ? `Programme en marche${editor.project.languages.length > 1 ? ` : ${LABEL[program.language]}` : ""}.` : power().battery ? "Dial éteint. Maintiens WAKE pour l'allumer." : "Dial éteint. Branche le câble USB ou la batterie.");
+      if (dial !== dials.active) return;
+      if (m.draws.length) showScreen();
+      showPower(dial);
+      showRing();
+      say(m.asleep ? "Le Dial dort. Il se réveille comme ton programme l'a prévu, ou avec RST." : m.on ? `Programme en marche${editor.project.languages.length > 1 ? ` : ${LABEL[program.language]}` : ""}.` : dial.power.battery ? "Dial éteint. Maintiens WAKE pour l'allumer." : "Dial éteint. Branche le câble USB ou la batterie.");
     },
-    serial(m) { log(m.text); },
+    serial(m, dial) { log(m.text, dial); if (m.data && dial === dials.active) link.send(m.data); },
     crash(m) {
       stop();
       report([parseTraceback(m.message, Object.keys(editor.texts()))]);
@@ -146,17 +147,16 @@ export async function createBench(view) {
       $("scenario-results").append(item);
     },
   };
-  function spawn(onCrash = RECEIVE.crash) {
-    const w = program.language === "python"
+  function spawn() {
+    return program.language === "python"
       ? new Worker(new URL("../bench/python_worker.js", import.meta.url), { type: "module" })
       : new Worker(new URL("../bench/worker.js", import.meta.url), { type: "module" });
-    w.onmessage = ({ data }) => (data.type === "crash" ? onCrash(data) : RECEIVE[data.type](data));
-    return w;
   }
 
   // Enregistre, puis prépare le programme. Renvoie faux si le C++ ne compile pas.
   async function prepare(language = editor.project.language) {
     stop();
+    for (const dial of dials.all) dial.log = "";
     $("serial-log").textContent = "";
     report([]);
     await editor.save();
@@ -181,19 +181,17 @@ export async function createBench(view) {
     program = { language, module: await WebAssembly.compile(await (await fetch("build/firmware.wasm")).arrayBuffer()) };
     return true;
   }
+  function start(dial) {
+    dial.start(spawn(), program);
+    $("stop").disabled = false;
+    arm(dial, FIRST_START_MS);
+  }
   function launch() {
     stop();
-    showScreen ??= view.useScreen(canvas);
-    worker = spawn();
-    $("stop").disabled = false;
-    arm(FIRST_START_MS);
-    if (program.language === "python") {
-      input = new SharedInput();
-      input.apply({ type: "power", power: power() });
-      input.apply({ type: "sensors", values: sensors });
-      worker.postMessage({ type: "start", ...program, nvs, buffer: input.buffer });
-    } else worker.postMessage({ type: "start", ...program, nvs, power: power(), sensors });
+    showScreen ??= view.useScreen(dials.active.canvas);
+    dials.all.forEach(start);
   }
+  const running = () => dials.all.some((dial) => dial.worker);
   const fail = (error) => say(error instanceof TypeError ? "Le simulateur ne répond plus. Ferme-le et relance-le." : `Action impossible : ${error.message}.`, true);
   async function busy(action) {
     const buttons = [$("run"), $("run-tests")];
@@ -263,10 +261,13 @@ export async function createBench(view) {
       if (scenario.error) { RECEIVE.scenario({ name: scenario.nom, results: [{ ok: false, but: "Lire le fichier de test", detail: scenario.error }] }); continue; }
       await new Promise((done) => {
         const failed = (message) => { RECEIVE.scenario({ name: scenario.nom, results: [{ ok: false, but: "Exécuter le programme", detail: message }] }); finish(); };
-        const tester = spawn((m) => failed(m.message.split("\n").at(-1)));
+        const tester = spawn();
         const timer = setTimeout(() => failed("programme bloqué"), FIRST_START_MS);
         const finish = () => { clearTimeout(timer); tester.terminate(); done(); };
-        tester.addEventListener("message", ({ data }) => data.type === "scenario" && finish());
+        tester.addEventListener("message", ({ data }) => {
+          if (data.type === "crash") failed(data.message.split("\n").at(-1));
+          if (data.type === "scenario") { RECEIVE.scenario(data); finish(); }
+        });
         tester.postMessage({ type: "scenario", ...program, scenario });
       });
     }
@@ -277,8 +278,28 @@ export async function createBench(view) {
   $("turn-left").onclick = () => turn(-TRANSITIONS_PER_DETENT);
   $("turn-right").onclick = () => turn(TRANSITIONS_PER_DETENT);
   const ring = createRing($("ring"), turn);
+  const showRing = () => { const { encoder } = dials.active; ring.show(encoder); view.rotatePart("bague", (-encoder * Math.PI * 2) / 64); };
   $("ring").addEventListener("wheel", (e) => { e.preventDefault(); turn(Math.sign(e.deltaY) * TRANSITIONS_PER_DETENT); }, { passive: false });
-  const sensors = createSensors((values) => post({ type: "sensors", values }));
+  const sensors = createSensors((values) => { Object.assign(dials.active.sensors, values); post({ type: "sensors", values }); });
+  const facade = $("ring").firstElementChild;
+  dials = createDials({
+    facade, list: $("dial-list"), addButton: $("add-dial"), removeButton: $("remove-dial"),
+    onMessage: (dial, message) => RECEIVE[message.type](message, dial),
+    onSwitch(dial) {
+      if (!dials) return; // premier Dial : la page montre déjà ses réglages
+      if (showScreen) { showScreen = view.useScreen(dial.canvas); showScreen(); }
+      $("power-usb").checked = dial.power.usb;
+      $("power-battery").checked = dial.power.battery;
+      sensors.show(dial.sensors);
+      $("serial-log").textContent = dial.log;
+      $("serial-log").scrollTop = $("serial-log").scrollHeight;
+      showPower(dial);
+      showRing();
+    },
+    onChange(dial) { if (running()) start(dial); },
+  });
+  sensors.show(dials.active.sensors);
+  link = createPcLink({ dial: () => dials.active, fail: (error) => fail(error) });
 
   // Maintenir un bouton doit durer autant que le doigt, à la souris comme au clavier.
   const wake = $("wake");
@@ -289,16 +310,19 @@ export async function createBench(view) {
   wake.addEventListener("keyup", (e) => { if ([" ", "Enter"].includes(e.key)) press(false); });
 
   const touch = (e) => {
-    const r = canvas.getBoundingClientRect();
+    const r = dials.active.canvas.getBoundingClientRect();
     post({ type: "touch", point: [((e.clientX - r.left) / r.width) * 240, ((e.clientY - r.top) / r.height) * 240] });
   };
-  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); touch(e); });
-  canvas.addEventListener("pointermove", (e) => { if (e.buttons) touch(e); });
-  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => post({ type: "touch", point: null }));
+  facade.addEventListener("pointerdown", (e) => { e.target.setPointerCapture(e.pointerId); touch(e); });
+  facade.addEventListener("pointermove", (e) => { if (e.buttons) touch(e); });
+  for (const type of ["pointerup", "pointercancel"]) facade.addEventListener(type, () => post({ type: "touch", point: null }));
 
-  for (const id of ["power-usb", "power-battery"]) $(id).onchange = () => post({ type: "power", power: power() });
+  for (const id of ["power-usb", "power-battery"]) $(id).onchange = () => {
+    dials.active.power = { usb: $("power-usb").checked, battery: $("power-battery").checked };
+    post({ type: "power", power: dials.active.power });
+  };
   $("reset-dial").onclick = () => post({ type: "reset" });
-  $("erase-nvs").onclick = () => { nvs = new Map(); if (worker) launch(); else say("Mémoire NVS effacée."); };
+  $("erase-nvs").onclick = () => { dials.active.nvs = new Map(); if (dials.active.worker) start(dials.active); else say("Mémoire NVS effacée."); };
   $("serial-form").onsubmit = (e) => { e.preventDefault(); post({ type: "send", text: $("serial-input").value + "\n" }); $("serial-input").value = ""; };
 
   editor = await createEditor({
@@ -315,6 +339,7 @@ export async function createBench(view) {
       drawProblems();
       showOutput("show-console");
       showInput();
+      for (const dial of dials.all) dial.log = "";
       $("serial-log").textContent = "";
       $("go-to-error").hidden = true;
       say("Clique sur Lancer pour démarrer le programme.");

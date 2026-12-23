@@ -56,10 +56,13 @@ test("un .zip s'écrit et se relit, ici et avec Python", async () => {
 
 test("import : Arduino, PlatformIO, Python, et C++ enregistré en .py", () => {
   const ino = arrangeImport({ "Jeu/Jeu.ino": "void setup(){}\r\nvoid loop(){}", "Jeu/son.h": "x", "Jeu/logo.png": null, "Jeu/.git/config": "y" }, "INI");
-  assert.deepEqual(ino, { language: "cpp", files: { "src/son.h": "x", "src/main.cpp": "#include <Arduino.h>\nvoid setup(){}\nvoid loop(){}", "platformio.ini": "INI" }, skipped: ["logo.png"] });
+  assert.deepEqual(ino, { language: "cpp", files: { "src/son.h": "x", "src/main.cpp": "#include <Arduino.h>\nvoid setup(){}\nvoid loop(){}", "platformio.ini": "INI" }, skipped: ["logo.png"], outside: [] });
   const pio = { "src/main.cpp": "a", "lib/son/son.c": "b", "platformio.ini": "le mien" };
   assert.deepEqual(arrangeImport(pio, "INI").files, pio);
-  assert.deepEqual(arrangeImport({ "essai.py": "print(1)" }), { language: "python", files: { "main.py": "print(1)" }, skipped: [] });
+  assert.deepEqual(arrangeImport({ "essai.py": "print(1)" }), { language: "python", files: { "main.py": "print(1)" }, skipped: [], outside: [] });
+  // Dépôt complet : le programme du Dial est dans un sous-dossier, à côté d'un logiciel pour PC.
+  const depot = arrangeImport({ "jeu/README.md": "r", "jeu/pc/outil.py": "o", "jeu/firmware/platformio.ini": "p", "jeu/firmware/src/main.cpp": "a", "jeu/firmware/lib/core/table.h": "t", "jeu/firmware/test/Makefile": "m" }, "INI");
+  assert.deepEqual(depot, { language: "cpp", files: { "platformio.ini": "p", "src/main.cpp": "a", "lib/core/table.h": "t" }, skipped: ["test/Makefile"], outside: ["README.md", "pc"] });
   assert.deepEqual(arrangeImport({ "main1.py": "// jeu\n#include <M5Dial.h>\n" }, "INI").files, { "src/main.cpp": "// jeu\n#include <M5Dial.h>\n", "platformio.ini": "INI" });
   assert.equal(arrangeImport({ "a.txt": "x" }).language, "");
   assert.ok(!arrangeImport({ "../../x.py": "x", "main.py": "y" }).files["../../x.py"]);

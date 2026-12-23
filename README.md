@@ -65,9 +65,9 @@ npm test               Node.js 22 ou plus récent, sans paquet
 | `tools/webview2/` | Les deux DLL `net462` (Core, WinForms), `WebView2Loader.dll` x64 et `LICENSE.txt` du paquet Microsoft.Web.WebView2 |
 | `tools/inno/` | Le dossier `tools` du paquet Tools.InnoSetup |
 
-**Tester un logiciel PC :** `node bench/serial_bridge.js`, puis dans le code Python `serial.serial_for_url("socket://127.0.0.1:7777")`. Avec la vraie carte, la même fonction accepte `"COM5"`.
+**Tester un logiciel PC :** « Relier un logiciel du PC » dans la page (voir [GUIDE.md](GUIDE.md#relier-un-logiciel-du-pc)). Sans la page, pour des tests automatiques : `node bench/serial_bridge.js`.
 
-**Simulé :** écran, bague, WAKE, RST, tactile, buzzer, port série (réception en C++ seulement), mémoire NVS, HOLD, USB et batterie.
+**Simulé :** écran, bague, WAKE, RST, tactile, buzzer, port série (réception en C++ seulement), mémoire NVS, HOLD, USB et batterie. En C++ aussi : ESP-NOW entre quatre Dials au plus, veille profonde, files de FreeRTOS. Les polices sont celles de M5GFX.
 
 | Capteur | Où | C++ | MicroPython |
 |---|---|---|---|
@@ -76,7 +76,7 @@ npm test               Node.js 22 ou plus récent, sans paquet
 | ENV III : température, humidité, pression | port A | `M5UnitENV.h` | `unit.ENVUnit` |
 | Angle, Light, PIR | port B, G1 | `analogRead`, `digitalRead` | `unit.AngleUnit`, `LightUnit`, `PIRUnit` |
 
-**Non simulé :** vitesse réelle, mémoire disponible, radio, contenu des cartes RFID, réveil par l'horloge, bruit des mesures, tensions, images, autres modules. Une fonction absente donne une erreur, jamais un faux succès.
+**Non simulé :** vitesse réelle, mémoire disponible, réseau Wi-Fi, pertes de la radio, contenu des cartes RFID, réveil par l'horloge, bruit des mesures, tensions, images, autres modules. Une fonction absente donne une erreur, jamais un faux succès.
 
 ## Architecture
 
@@ -103,7 +103,10 @@ npm test               Node.js 22 ou plus récent, sans paquet
 | `src/bench_ui.js`, `src/code_editor.js` | Espace « Programmer », projets et onglets |
 | `src/dial_control.js`, `src/dial_screen.js`, `src/sensors_ui.js` | Bague, écran et capteurs du Dial vu de face |
 | `firmware/` | Ton programme et ses essais, au format PlatformIO |
-| `bench/include/` | Fausse librairie M5Dial pour le banc |
+| `src/dials.js` | Plusieurs Dials simulés, et la radio entre eux |
+| `src/pc_link_ui.js`, `bench/pc_link.py`, `bench/serial_pipe.py` | Liaison entre le Dial simulé et un logiciel du PC |
+| `bench/include/` | Fausses librairies M5Dial, Arduino et Espressif pour le banc |
+| `bench/text.js`, `bench/fonts.js`, `bench/make_fonts.py` | Texte de l'écran : règles et polices de M5GFX, et leur conversion |
 | `bench/runtime.js` | Dial simulé : temps, broches, gestes, alimentation |
 | `bench/micropython/`, `bench/python_runtime.js` | Modules UIFlow2 simulés et exécution MicroPython |
 | `bench/sensors.js` | Liste des capteurs et leurs valeurs de départ |
@@ -112,7 +115,7 @@ npm test               Node.js 22 ou plus récent, sans paquet
 | `bench/worker.js`, `bench/serial_bridge.js` | Exécution dans la page, port série pour un logiciel PC |
 | `bench/build.py` | Compilation du firmware en WebAssembly |
 | `serve.py` | Serveur local de développement |
-| `desktop/` | Application Windows, installateur, `LICENCES.txt`. `Projects.cs`, `Clangd.cs`, `Board.cs` et `Mailbox.cs` font le même travail que leurs équivalents de `bench/` |
+| `desktop/` | Application Windows, installateur, `LICENCES.txt`. `Projects.cs`, `Clangd.cs`, `Board.cs`, `PcLink.cs`, `Mailbox.cs` et `pipe/SerialPipe.cs` font le même travail que leurs équivalents de `bench/` |
 | `vendor/` | Three.js r188, Monaco 0.58.0, Pyright 1.40.2, MicroPython 1.29 : copies locales, licences MIT |
 | `tests/` | Tests sans dépendance |
 | `GUIDE.md`, `docs/images/` | Guide d'utilisation et ses captures, affichés aussi dans l'application |

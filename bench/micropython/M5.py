@@ -6,19 +6,20 @@ __all__ = ("begin", "update", "Lcd", "Display", "Widgets", "BtnA", "Speaker", "T
 
 
 class _Font:
-    def __init__(self, height):
-        self.height = height
+    # Numéro dans bench/fonts.js, hauteur, interligne.
+    def __init__(self, number, height, line):
+        self.number, self.height, self.line = number, height, line
 
 
 class _Fonts:
-    ASCII7 = _Font(8)
-    DejaVu9 = _Font(9)
-    DejaVu12 = _Font(12)
-    DejaVu18 = _Font(18)
-    DejaVu24 = _Font(24)
-    DejaVu40 = _Font(40)
-    DejaVu56 = _Font(56)
-    DejaVu72 = _Font(72)
+    ASCII7 = _Font(0, 8, 8)
+    DejaVu9 = _Font(6, 10, 10)
+    DejaVu12 = _Font(7, 13, 13)
+    DejaVu18 = _Font(8, 18, 18)
+    DejaVu24 = _Font(9, 25, 25)
+    DejaVu40 = _Font(10, 42, 42)
+    DejaVu56 = _Font(11, 58, 58)
+    DejaVu72 = _Font(12, 75, 75)
 
 
 _target = 0  # surface qui reçoit les ordres : 0 pour l'écran, sinon un Canvas
@@ -47,7 +48,7 @@ class _Surface:
 
     def _text(self, text, x, y, font, size, fg, bg, datum=0):
         self._aim()
-        host.text(text, x, y, datum, (font or self._font).height * size / 8, rgb565(fg), -1 if bg is None else rgb565(bg))
+        host.text(text, x, y, datum, size, rgb565(fg), -1 if bg is None else rgb565(bg), (font or self._font).number)
 
     def width(self):
         return self._w
@@ -129,7 +130,7 @@ class _Surface:
         return int((font or self._font).height * self._size)
 
     def textWidth(self, text, font=None):
-        return int(len(text) * self.fontHeight(font) * 6 / 8)
+        return host.text_width(str(text), (font or self._font).number, self._size, False)
 
     def drawString(self, text, x, y, font=None):
         self._text(str(text), x, y, font, self._size, self._fg, self._bg)
@@ -140,14 +141,28 @@ class _Surface:
     def drawRightString(self, text, x, y, font=None):
         self._text(str(text), x, y, font, self._size, self._fg, self._bg, 2)
 
+    def _newline(self):
+        self._x, self._y = 0, self._y + int(self._font.line * self._size)
+
+    def _piece(self, text, fg):
+        if text:
+            self._text(text, self._x, self._y, None, self._size, fg, self._bg)
+
     def print(self, text, color=-1):
         fg = self._fg if color == -1 else color
         for i, line in enumerate(str(text).split("\n")):
             if i:
-                self._x, self._y = 0, self._y + self.fontHeight()
-            if line:
-                self._text(line, self._x, self._y, None, self._size, fg, self._bg)
-                self._x += self.textWidth(line)
+                self._newline()
+            start = 0
+            x = self._x
+            for at, char in enumerate(line):
+                if x + self.textWidth(char) > self._w:  # retour à la ligne automatique
+                    self._piece(line[start:at], fg)
+                    self._newline()
+                    start, x = at, 0
+                x += host.text_width(char, self._font.number, self._size, True)
+            self._piece(line[start:], fg)
+            self._x = x
 
     def startWrite(self):
         pass
@@ -249,7 +264,7 @@ class Widgets:
 
         def _erase(self):
             h = self._font.height * self._size
-            self._on.fillRect(self._x, self._y, len(self._text) * h * 6 / 8, h, _background)
+            self._on.fillRect(self._x, self._y, host.text_width(self._text, self._font.number, self._size, False), int(h), _background)
 
         def _draw(self):
             if self._visible:

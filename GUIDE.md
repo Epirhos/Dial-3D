@@ -4,7 +4,7 @@ Dial 3D simule le M5Stack Dial v1.1 : tu peux le programmer, le démonter et l'a
 
 - [Premiers pas](#premiers-pas)
 - [Programmer](#programmer) : [projets](#créer-un-projet), [deux langages](#mélanger-les-langages), [éditeur](#écrire), [erreurs](#comprendre-une-erreur), [versions](#garder-une-version), [tests](#écrire-un-test)
-- [Le Dial simulé](#le-dial-simulé)
+- [Le Dial simulé](#le-dial-simulé) : [plusieurs Dials](#plusieurs-dials), [logiciel du PC](#relier-un-logiciel-du-pc)
 - [Vraie carte](#vraie-carte)
 - [Explorer en 3D](#explorer-en-3d)
 - [Réviser](#réviser)
@@ -63,7 +63,7 @@ Le bandeau du haut donne les quatre espaces : **Programmer**, **Explorer en 3D**
 
 Un projet C++ est un projet PlatformIO ordinaire : il s'ouvre aussi dans VS Code.
 
-**Importer :** choisis un `.zip` ou des fichiers `.py`, `.c`, `.cpp`, `.h`, `.ino`. Un croquis Arduino devient un projet complet. Les images et autres fichiers qui ne sont pas du texte sont laissés de côté, et la liste t'est donnée.
+**Importer :** choisis un `.zip` ou des fichiers `.py`, `.c`, `.cpp`, `.h`, `.ino`. Un croquis Arduino devient un projet complet. Les images et autres fichiers qui ne sont pas du texte sont laissés de côté, et la liste t'est donnée. Si le `.zip` contient aussi autre chose, comme un logiciel pour PC, seul le dossier de `platformio.ini` est importé.
 
 **Supprimer :** le projet va dans le dossier `corbeille`. Tu peux l'y reprendre.
 
@@ -128,6 +128,8 @@ Un test est un fichier `.json` dans `tests/`. Il décrit des gestes et ce que le
 | `attendre` | `ms` : durée en millisecondes |
 | `tourner` | `crans` : positif à droite, négatif à gauche |
 | `appuyer` | `ms` : durée de l'appui |
+| `toucher` | `x` et `y` : de 0 à 239. `ms` : durée, pour un appui long |
+| `envoyer` | `message` : une ligne envoyée au programme (C / C++) |
 | `alimenter` | `usb` et `batterie` : `true` ou `false` |
 | `capteurs` | `valeurs` : par exemple `{ "env": 1, "temperature": 2500 }` pour 25 °C |
 
@@ -150,22 +152,51 @@ Un test est un fichier `.json` dans `tests/`. Il décrit des gestes et ce que le
 | 3, 4 | **Cran à gauche, Cran à droite** | Tourne la bague d'un seul cran. |
 | 5 | **Maintenir WAKE** | Le bouton du Dial. Il reste appuyé tant que tu le tiens. Il sert aussi à allumer le Dial sur batterie. |
 | 6 | **RST** | Redémarre le Dial. |
-| 7 | **Câble USB** | Branche ou débranche le câble. |
-| 8 | **Batterie** | Branche ou débranche la batterie. |
-| 9 | **Carte RFID** | Pose une carte ou un badge sur l'écran. Le numéro est entre parenthèses. |
-| 10 | **Port A : ENV III** | Branche le module température, humidité et pression. |
-| 11 | **Curseurs ENV III** | Règle ce que le module mesure. |
-| 12 | **Port B** | Branche un module Angle, Light ou PIR (mouvement). |
-| 13 | **Curseur du port B** | Règle la tension du module. Pour Light, plus il fait sombre, plus elle monte. |
-| 14 | **Essayer sur un vrai Dial** | Voir [Vraie carte](#vraie-carte). |
-| 15 | **Son** | Coupe ou remet le buzzer. |
-| 16 | **Effacer la mémoire NVS** | Vide ce que ton programme garde même éteint. |
+| 7 | **Ajouter un Dial** | En C / C++. Voir [Plusieurs Dials](#plusieurs-dials). |
+| 8 | **Câble USB** | Branche ou débranche le câble. |
+| 9 | **Batterie** | Branche ou débranche la batterie. |
+| 10 | **Carte RFID** | Pose une carte ou un badge sur l'écran. Le numéro est entre parenthèses. |
+| 11 | **Port A : ENV III** | Branche le module température, humidité et pression. |
+| 12 | **Curseurs ENV III** | Règle ce que le module mesure. |
+| 13 | **Port B** | Branche un module Angle, Light ou PIR (mouvement). |
+| 14 | **Curseur du port B** | Règle la tension du module. Pour Light, plus il fait sombre, plus elle monte. |
+| 15 | **Relier un logiciel du PC** | En C / C++. Voir [Relier un logiciel du PC](#relier-un-logiciel-du-pc). |
+| 16 | **Essayer sur un vrai Dial** | Voir [Vraie carte](#vraie-carte). |
+| 17 | **Son** | Coupe ou remet le buzzer. |
+| 18 | **Effacer la mémoire NVS** | Vide ce que ton programme garde même éteint. |
 
 **À essayer :** débranche l'USB, branche la batterie, puis maintiens WAKE. Si ton programme met HOLD à 1, le Dial reste allumé quand tu relâches. Sinon il s'éteint, comme le vrai.
 
+Les textes de l'écran ont le dessin et la taille des vraies polices de M5Stack. Un texte coupé ici sera donc coupé sur la carte. Ces polices n'ont pas les accents.
+
+### Plusieurs Dials
+
+<img src="docs/images/plusieurs-dials.png" alt="Deux Dials simulés qui affichent la même valeur" width="340">
+
+« Ajouter un Dial » en démarre un autre, avec le même programme : quatre au plus. Ils se parlent par **ESP-NOW**, la radio directe entre cartes ESP32. Rien ne sort de ton PC.
+
+- Clique sur un petit Dial pour le voir en grand. Les gestes, l'alimentation, les capteurs et les messages sont alors les siens.
+- Chacun a sa mémoire NVS et son adresse. Débranche son câble USB pour vérifier que les autres continuent sans lui.
+- « Retirer le Dial » enlève celui qui est affiché en grand.
+
+Les messages arrivent toujours si les Dials sont allumés et sur le même canal. Dans la réalité, la radio peut en perdre.
+
+### Relier un logiciel du PC
+
+Si ton projet a aussi un logiciel pour PC, il peut parler au Dial simulé comme par le câble USB. Lance ton programme, puis active « Relier un logiciel du PC ». Il y a deux façons de faire :
+
+- **Ton logiciel lance un programme et lui parle** par l'entrée et la sortie standard : clique sur « Copier le chemin » et donne-lui ce chemin.
+- **Ton logiciel est en Python avec pyserial :** clique sur « Copier l'adresse », puis écris `serial.serial_for_url("socket://127.0.0.1:7777")`. Avec la vraie carte, la même fonction accepte `"COM5"`.
+
+Le logiciel parle au Dial affiché en grand. Un seul logiciel est relié à la fois, et seulement depuis ce PC.
+
+### La veille profonde
+
+En C / C++, `esp_deep_sleep_start()` endort le Dial. Son état devient « En veille profonde ». Il se réveille comme ton programme l'a prévu : écran touché (broche 14), autre broche de 0 à 21, ou durée. Il repart alors de `setup()`, et seule la mémoire NVS a gardé ses valeurs. Sur batterie, HOLD doit être maintenu pendant la veille, sinon le Dial s'éteint.
+
 ### Ce qui n'est pas simulé
 
-Wi-Fi, Bluetooth, images PNG ou JPG, interruptions, LVGL, contenu des cartes RFID. Une fonction absente donne une erreur, jamais un faux résultat. Le simulateur ne prouve pas non plus la vitesse réelle, la mémoire disponible ni les tensions.
+Réseau Wi-Fi, Bluetooth, images PNG ou JPG, interruptions, tâches FreeRTOS, LVGL, contenu des cartes RFID. ESP-NOW, la veille et la liaison avec un logiciel du PC n'existent qu'en C / C++. Une fonction absente donne une erreur, jamais un faux résultat. Le simulateur ne prouve pas non plus la vitesse réelle, la mémoire disponible ni les tensions.
 
 ## Vraie carte
 
@@ -267,6 +298,7 @@ Les 15 cours ont le même ordre : documents à lire, définitions, explication, 
 | **MicroPython** | Une version de Python pour les petites cartes. |
 | **UIFlow2** | Le firmware de M5Stack qui contient MicroPython. |
 | **Port série** | La liaison par laquelle la carte et l'ordinateur échangent du texte. |
+| **ESP-NOW** | Une radio directe entre cartes ESP32, sans box ni internet. |
 | **HOLD** | Le signal qui garde le Dial allumé sur batterie. |
 | **NVS** | Une petite mémoire qui garde ses valeurs quand le Dial est éteint. |
 | **RFID** | La lecture sans contact du numéro d'une carte ou d'un badge. |

@@ -2,7 +2,7 @@
 [Setup]
 AppId={{6F0B8B52-7C0E-4E56-9C0B-3D1A15D1A311}
 AppName=Dial 3D
-AppVersion=2.2.0
+AppVersion=2.3.0
 DefaultDirName={autopf}\Dial 3D
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest

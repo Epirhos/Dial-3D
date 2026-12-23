@@ -132,6 +132,7 @@ class Server : IDisposable
     readonly Projects projects;
     readonly Clangd clangd;
     readonly Board board;
+    readonly PcLink link;
     readonly HttpListener listener;
     readonly object buildLock = new object();
     public readonly string Address;
@@ -142,6 +143,7 @@ class Server : IDisposable
         projects = new Projects(folders.Work);
         clangd = new Clangd(folders.App, folders.Cache);
         board = new Board(folders.App, folders.Cache);
+        link = new PcLink(folders.App);
         // Port fixe, pour que la page retrouve ses réglages. Les suivants servent s'il est déjà pris.
         for (int port = FirstPort; ; port++)
         {
@@ -153,7 +155,7 @@ class Server : IDisposable
         }
         Task.Run(() => Listen());
     }
-    public void Dispose() { listener.Close(); clangd.Dispose(); board.Dispose(); }
+    public void Dispose() { listener.Close(); clangd.Dispose(); board.Dispose(); link.Dispose(); }
 
     void Listen()
     {
@@ -244,6 +246,11 @@ class Server : IDisposable
                 case "/api/serial-write": answer = board.SerialWrite(get("session"), get("data")); break;
                 case "/api/serial-read": answer = board.SerialBox.Read(get("session")); break;
                 case "/api/serial-close": answer = board.SerialClose(); break;
+                case "/api/link-open": answer = link.Open(); break;
+                case "/api/link-read": answer = link.Box.Read(get("session")); break;
+                case "/api/link-write": answer = link.Write(get("session"), get("data")); break;
+                case "/api/link-drop": answer = link.Drop(); break;
+                case "/api/link-close": answer = link.Close(); break;
                 case "/api/board-install": answer = board.Install(); break;
                 case "/api/board-compile": answer = board.Compile(projects.PlatformIO(get("project")), values.ContainsKey("port") ? get("port") : ""); break;
                 case "/api/board-read": answer = board.JobBox.Read(get("session")); break;

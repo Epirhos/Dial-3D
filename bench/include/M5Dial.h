@@ -2,8 +2,10 @@
 // Une fonction absente ici provoque une erreur de compilation : elle ne sera jamais ignorée en silence.
 #pragma once
 #include "Arduino.h"
+#include <ctime>
 HOST(draw) void host_draw(int op, double a, double b, double c, double d, double e, double f, int color);
-HOST(text) void host_text(const char *text, int size, double x, double y, int datum, double scale, int fg, int bg);
+HOST(text) void host_text(const char *text, int size, double x, double y, int datum, double scale, int fg, int bg, int font);
+HOST(text_width) int host_text_width(const char *text, int size, int font, double scale, int cursor);
 HOST(encoder) int host_encoder();
 HOST(card) int host_card(void *uid);
 HOST(card_halt) void host_card_halt();
@@ -12,7 +14,7 @@ HOST(rtc_set) void host_rtc_set(int year, int month, int day, int hours, int min
 HOST(sprite) void host_sprite(int op, int id, double a, double b, double c);
 HOST(touch) int host_touch(int what);
 
-enum textdatum_t : uint8_t { top_left = 0, top_center = 1, top_right = 2, middle_left = 4, middle_center = 5, middle_right = 6, bottom_left = 8, bottom_center = 9, bottom_right = 10 };
+enum textdatum_t : uint8_t { top_left = 0, top_center = 1, top_right = 2, middle_left = 4, middle_center = 5, middle_right = 6, bottom_left = 8, bottom_center = 9, bottom_right = 10, baseline_left = 16, baseline_center = 17, baseline_right = 18 };
 constexpr textdatum_t TL_DATUM = top_left, TC_DATUM = top_center, TR_DATUM = top_right, ML_DATUM = middle_left, MC_DATUM = middle_center, MR_DATUM = middle_right, BL_DATUM = bottom_left, BC_DATUM = bottom_center, BR_DATUM = bottom_right;
 constexpr int TFT_BLACK = 0x0000, TFT_WHITE = 0xFFFF, TFT_RED = 0xF800, TFT_GREEN = 0x07E0, TFT_BLUE = 0x001F, TFT_YELLOW = 0xFFE0, TFT_CYAN = 0x07FF, TFT_MAGENTA = 0xF81F, TFT_ORANGE = 0xFDA0, TFT_DARKGREY = 0x7BEF, TFT_LIGHTGREY = 0xD69A, TFT_NAVY = 0x000F, TFT_PURPLE = 0x780F, TFT_PINK = 0xFE19, TFT_DARKGREEN = 0x03E0, TFT_DARKCYAN = 0x03EF, TFT_MAROON = 0x7800, TFT_OLIVE = 0x7BE0, TFT_GREENYELLOW = 0xB7E0, TFT_BROWN = 0x9A60, TFT_GOLD = 0xFEA0, TFT_SILVER = 0xC618, TFT_SKYBLUE = 0x867D, TFT_VIOLET = 0x915C;
 constexpr int BLACK = TFT_BLACK, WHITE = TFT_WHITE, RED = TFT_RED, GREEN = TFT_GREEN, BLUE = TFT_BLUE, YELLOW = TFT_YELLOW, ORANGE = TFT_ORANGE;
@@ -25,12 +27,10 @@ struct Color {
   Color(uint32_t v) : value(((v >> 8) & 0xF800) | ((v >> 5) & 0x07E0) | ((v >> 3) & 0x001F)) {}
 };
 
-// Les polices gardent leur hauteur ; leur dessin est remplacé par une police du système.
-struct Font { float height; };
+// Mêmes polices que M5GFX, au point près. Numéro dans bench/fonts.js, hauteur, interligne.
+struct Font { int id, height, line; };
 namespace fonts {
-inline const Font Font0{8}, Font2{16}, Font4{26}, Font6{48}, Font7{48}, Font8{75}, Orbitron_Light_24{24}, Orbitron_Light_32{32},
-  FreeSans9pt7b{22}, FreeSans12pt7b{29}, FreeSans18pt7b{42}, FreeSans24pt7b{56}, FreeSansBold9pt7b{22}, FreeSansBold12pt7b{29}, FreeSansBold18pt7b{42}, FreeSansBold24pt7b{56},
-  DejaVu9{9}, DejaVu12{12}, DejaVu18{18}, DejaVu24{24}, DejaVu40{40}, DejaVu56{56}, DejaVu72{72};
+inline const Font Font0{0, 8, 8}, Font2{1, 16, 16}, Font4{2, 26, 26}, Font6{3, 48, 48}, Font7{4, 48, 48}, Font8{5, 75, 75}, DejaVu9{6, 10, 10}, DejaVu12{7, 13, 13}, DejaVu18{8, 18, 18}, DejaVu24{9, 25, 25}, DejaVu40{10, 42, 42}, DejaVu56{11, 58, 58}, DejaVu72{12, 75, 75}, Orbitron_Light_24{13, 30, 24}, Orbitron_Light_32{14, 41, 32}, FreeSans9pt7b{15, 18, 22}, FreeSans12pt7b{16, 23, 29}, FreeSans18pt7b{17, 35, 42}, FreeSans24pt7b{18, 45, 56}, FreeSansBold9pt7b{19, 18, 22}, FreeSansBold12pt7b{20, 23, 29}, FreeSansBold18pt7b{21, 33, 42}, FreeSansBold24pt7b{22, 47, 56};
 }
 
 // Surface de dessin : l'écran (numéro 0) ou une image en mémoire, le sprite.
@@ -42,6 +42,8 @@ public:
   static uint32_t color888(uint8_t r, uint8_t g, uint8_t b) { return (r << 16) | (g << 8) | b; }
   void setBrightness(uint8_t v) { brightness_ = v; host_draw(0, v, 0, 0, 0, 0, 0, 0); }
   uint8_t getBrightness() const { return brightness_; }
+  void sleep() { host_draw(0, 0, 0, 0, 0, 0, 0, 0); }  // écran noir, réglage gardé
+  void wakeup() { setBrightness(brightness_); }
   void fillScreen(Color c) { fillRect(0, 0, w_, h_, c); }
   void clear(Color c = TFT_BLACK) { fillScreen(c); }
   void fillRect(int x, int y, int w, int h, Color c) { shape(1, x, y, w, h, 0, 0, c.value); }
@@ -65,8 +67,9 @@ public:
   void startWrite() {}
   void endWrite() {}
   void setTextDatum(textdatum_t d) { datum_ = d; }
-  void setTextSize(float s) { size_ = s * font_ / 8; scale_ = s; }
-  void setFont(const Font *f) { font_ = f ? f->height : 8; setTextSize(scale_); }
+  void setTextSize(float s) { size_ = s; }
+  void setFont(const Font *f) { font_ = f ? f : &fonts::Font0; }
+  void setTextWrap(bool x, bool = false) { wrap_ = x; }
   void setTextFont(const Font *f) { setFont(f); }
   void setTextColor(Color fg) { fg_ = fg.value; bg_ = -1; }
   void setTextColor(Color fg, Color bg) { fg_ = fg.value; bg_ = bg.value; }
@@ -74,8 +77,8 @@ public:
   int getCursorX() const { return cx_; }
   int getCursorY() const { return cy_; }
   int textWidth(const String &s) const { return textWidth(s.c_str()); }
-  int textWidth(const char *s) const { return (int)(strlen(s) * 6 * size_); }
-  int fontHeight() const { return (int)(8 * size_); }
+  int textWidth(const char *s) const { return host_text_width(s, (int)strlen(s), font_->id, size_, 0); }
+  int fontHeight() const { return (int)(font_->height * size_); }
   void drawString(const char *s, int x, int y) { write(s, (int)strlen(s), x, y, datum_); }
   void drawCentreString(const String &s, int x, int y) { write(s.c_str(), (int)s.size(), x, y, top_center); }
   void drawCenterString(const String &s, int x, int y) { drawCentreString(s, x, y); }
@@ -84,14 +87,19 @@ public:
   void drawNumber(long v, int x, int y) { drawString(std::to_string(v), x, y); }
   void drawFloat(float v, uint8_t digits, int x, int y) { drawString(String(v, digits), x, y); }
   void emit(const char *data, size_t size) override {
-    for (size_t i = 0; i < size;) {
-      if (data[i] == '\n') { cx_ = 0; cy_ += fontHeight(); i++; continue; }
-      size_t j = i;
-      while (j < size && data[j] != '\n') j++;
-      write(data + i, (int)(j - i), cx_, cy_, top_left);
-      cx_ += (int)((j - i) * 6 * size_);
-      i = j;
+    size_t from = 0;  // début du morceau de texte pas encore dessiné
+    int x = cx_;
+    auto show = [&](size_t to) { if (to > from) write(data + from, (int)(to - from), cx_, cy_, top_left); from = to; cx_ = x; };
+    auto newLine = [&] { cx_ = x = 0; cy_ += (int)(font_->line * size_); };
+    for (size_t i = 0, next; i < size; i = next) {
+      next = i + 1;
+      if (data[i] == '\r') { show(i); from = next; continue; }
+      if (data[i] == '\n') { show(i); from = next; newLine(); continue; }
+      while (next < size && (data[next] & 0xC0) == 0x80) next++;  // suite d'un caractère UTF-8
+      if (wrap_ && x + host_text_width(data + i, (int)(next - i), font_->id, size_, 0) > w_) { show(i); newLine(); }  // retour à la ligne automatique
+      x += host_text_width(data + i, (int)(next - i), font_->id, size_, 1);
     }
+    show(size);
   }
 protected:
   LovyanGFX(int id, int w, int h) : id_(id), w_(w), h_(h) {}
@@ -101,9 +109,11 @@ private:
   // Chaque ordre part vers la surface de cet objet.
   void aim() { static int current = 0; if (current != id_) host_sprite(3, current = id_, 0, 0, 0); }
   void shape(int op, double a, double b, double c, double d, double e, double f, int color) { aim(); host_draw(op, a, b, c, d, e, f, color); }
-  void write(const char *s, int n, int x, int y, textdatum_t datum) { aim(); host_text(s, n, x, y, datum, size_, fg_, bg_); }
+  void write(const char *s, int n, int x, int y, textdatum_t datum) { aim(); host_text(s, n, x, y, datum, size_, fg_, bg_, font_->id); }
   textdatum_t datum_ = top_left;
-  float size_ = 1, scale_ = 1, font_ = 8;
+  float size_ = 1;
+  const Font *font_ = &fonts::Font0;
+  bool wrap_ = true;
   int fg_ = TFT_WHITE, bg_ = -1, cx_ = 0, cy_ = 0;
 };
 class M5GFX : public LovyanGFX {
@@ -193,14 +203,17 @@ public:
     for (int i = 0; i < rotation; i++) { int old = x; x = y; y = 239 - old; }  // suit setRotation()
     t.x = x; t.y = y;
     if (!t.before) { t.base_x = t.prev_x = x; t.base_y = t.prev_y = y; t.held = t.moved = false; since_ = now; }
-    if (abs(t.distanceX()) > 8 || abs(t.distanceY()) > 8) t.moved = true;
-    if (!t.held && !t.moved && now - since_ >= 500) t.held = t.holdStart = true;
+    if (abs(t.distanceX()) > flick_ || abs(t.distanceY()) > flick_) t.moved = true;
+    if (!t.held && !t.moved && now - since_ >= hold_) t.held = t.holdStart = true;
   }
   uint8_t getCount() const { return t_.down; }
   touch_detail_t getDetail(int = 0) const { return t_; }
+  void setHoldThresh(uint16_t ms) { hold_ = ms; }
+  void setFlickThresh(uint16_t distance) { flick_ = distance; }
 private:
   touch_detail_t t_;
-  uint32_t since_ = 0;
+  uint32_t since_ = 0, hold_ = 500;
+  int flick_ = 8;
 };
 
 // 64 transitions par tour, 4 par cran. Lu par interruption : aucun cran perdu pendant un delay().
@@ -259,6 +272,7 @@ public:
   rtc_date_t getDate() const { return getDateTime().date; }
   rtc_time_t getTime() const { return getDateTime().time; }
   void setDateTime(const rtc_datetime_t &v) { host_rtc_set(v.date.year, v.date.month, v.date.date, v.time.hours, v.time.minutes, v.time.seconds); }
+  bool setDateTime(const tm *t) { if (t) host_rtc_set(t->tm_year + 1900, t->tm_mon + 1, t->tm_mday, t->tm_hour, t->tm_min, t->tm_sec); return t; }
   void setDate(const rtc_date_t &d) { setDateTime({d, getTime()}); }
   void setTime(const rtc_time_t &t) { setDateTime({getDate(), t}); }
 };

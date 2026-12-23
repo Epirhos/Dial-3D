@@ -82,15 +82,20 @@
 
     <aside class="device" aria-label="Dial simulé">
       <div id="ring">
-        <div class="facade"><canvas id="dial-screen" aria-label="Écran du Dial. Clic : toucher."></canvas></div>
+        <div class="facade"></div>
       </div>
       <p id="power-state" class="chip">Éteint</p>
+      <div id="dial-list" role="group" aria-label="Dial affiché en grand" hidden></div>
       <div class="gestures">
         <button id="turn-left" type="button" class="secondary">Cran à gauche</button>
         <button id="turn-right" type="button" class="secondary">Cran à droite</button>
         <button id="wake" type="button" class="secondary">Maintenir WAKE</button>
         <button id="reset-dial" type="button" class="secondary">RST</button>
       </div>
+      <section id="several">
+        <button id="add-dial" type="button" class="secondary">Ajouter un Dial</button>
+        <button id="remove-dial" type="button" class="secondary" hidden>Retirer le Dial</button>
+      </section>
       <section>
         <h2>Alimentation</h2>
         <label class="switch"><input id="power-usb" type="checkbox" role="switch" checked> Câble USB</label>
@@ -105,6 +110,19 @@
         <label class="slider" id="level-row"><span id="level-label">Position</span><input id="sensor-level" type="range" min="0" max="4095" step="1"><output id="sensor-level-value"></output></label>
         <label class="switch" id="motion-row"><input id="sensor-motion" type="checkbox" role="switch"> Quelqu'un bouge</label>
       </section>
+      <section id="pc-link-section">
+        <h2>Logiciel du PC</h2>
+        <label class="switch"><input id="pc-link" type="checkbox" role="switch"> Relier un logiciel du PC</label>
+        <p id="pc-link-state" class="muted" role="status"></p>
+        <div id="pc-link-help" hidden>
+          <p>Ton logiciel lance un programme et lui parle&nbsp;:</p>
+          <code id="link-program"></code>
+          <button id="copy-link-program" type="button" class="plain">Copier le chemin</button>
+          <p>Ou il utilise pyserial, avec <code>serial_for_url</code>&nbsp;:</p>
+          <code id="link-address"></code>
+          <button id="copy-link-address" type="button" class="plain">Copier l'adresse</button>
+        </div>
+      </section>
       <section>
         <h2>Vraie carte</h2>
         <button id="show-board" type="button" class="secondary">Essayer sur un vrai Dial</button>
@@ -115,9 +133,9 @@
         <button id="erase-nvs" type="button" class="plain">Effacer la mémoire NVS</button>
         <details><summary>Ce que ton programme peut utiliser</summary>
           <p>Écran, sprites, bague, bouton, tactile, son, RFID, horloge, NVS, ports A et B.</p>
-          <p>En C et C++ : les fonctions Arduino courantes, et tes librairies dans le dossier « lib » du projet.</p>
+          <p>En C et C++ : les fonctions Arduino courantes, la radio ESP-NOW entre Dials, la veille profonde, les files de FreeRTOS, et tes librairies dans le dossier « lib » du projet.</p>
           <p>En MicroPython : aussi Widgets, Timer, json, random, math et struct, et les fichiers du projet.</p>
-          <p>Pas encore : Wi-Fi, Bluetooth, images PNG ou JPG, interruptions, LVGL. Tu verras alors une erreur, jamais un faux résultat.</p>
+          <p>Pas encore : réseau Wi-Fi, Bluetooth, images PNG ou JPG, interruptions, tâches FreeRTOS, LVGL. ESP-NOW et la veille n'existent pas encore en MicroPython. Tu verras alors une erreur, jamais un faux résultat.</p>
         </details>
         <details><summary>Ce que le simulateur ne prouve pas</summary>Vitesse réelle, mémoire disponible, radio et tensions. Essaie sur une vraie carte dès que tu en as une.</details>
       </section>

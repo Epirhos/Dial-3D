@@ -3,7 +3,7 @@ import { CARDS, DEFAULT_SENSORS } from "../bench/sensors.js";
 const $ = (id) => document.getElementById(id);
 
 export function createSensors(onChange) {
-  const values = { ...DEFAULT_SENSORS };
+  let values = { ...DEFAULT_SENSORS };
   const set = (changes) => { Object.assign(values, changes); render(); onChange(changes); };
 
   CARDS.forEach((card, i) => $("sensor-card").add(new Option(`${card.name} (${card.uid.map((b) => b.toString(16).padStart(2, "0").toUpperCase()).join(" ")})`, i + 1)));
@@ -22,6 +22,10 @@ export function createSensors(onChange) {
   for (const [name, scale] of SLIDERS) $(`sensor-${name}`).oninput = (e) => set({ [name]: Math.round(e.target.value * scale) });
 
   function render() {
+    $("sensor-card").value = values.card;
+    $("sensor-env").checked = values.env;
+    $("sensor-port-b").value = values.portB;
+    $("sensor-motion").checked = values.motion;
     $("env-values").hidden = !values.env;
     $("level-row").hidden = ![1, 2].includes(values.portB);
     $("motion-row").hidden = values.portB !== 3;
@@ -33,5 +37,6 @@ export function createSensors(onChange) {
     }
   }
   render();
-  return values;
+  // Montre les capteurs d'un autre Dial, que les réglages suivants modifieront.
+  return { show(others) { values = others; render(); } };
 }

@@ -12,5 +12,9 @@ WebView2                           licence Microsoft    LICENSE-WebView2.txt
 
 arduino-cli est un programme séparé, lancé par Dial 3D. Son code source : https://github.com/arduino/arduino-cli/tree/v1.6.1
 
+Les polices de l'écran (bench\fonts.js) sont celles de M5GFX (M5Stack, MIT), converties sans changer leur dessin :
+Font0 à Font8 par Adafruit (BSD) et Bodmer ; FreeSans de GNU FreeFont (GPL 3 avec exception pour les polices) ;
+DejaVu (licence libre, dejavu-fonts.github.io) ; Orbitron (SIL Open Font License 1.1).
+
 L'exemple MicroPython de la bague vient de M5Stack (MIT).
 Le compilateur ESP32 et les librairies M5Stack ne sont pas livrés : ils sont téléchargés chez leurs auteurs, avec leurs licences, si tu le demandes dans « Vraie carte ».

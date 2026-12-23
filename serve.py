@@ -17,12 +17,14 @@ from pathlib import Path
 from bench.build import build
 from bench.board import Board
 from bench.clangd import Clangd
+from bench.pc_link import PcLink
 from bench.projects import Projects
 
 ROOT = Path(__file__).resolve().parent
 PROJECTS = Projects(ROOT / "firmware")
 CLANGD = Clangd()
 BOARD = Board()
+LINK = PcLink()
 MAX_BODY = 10_000_000
 BUILD_LOCK = threading.Lock()
 
@@ -49,6 +51,7 @@ ACTIONS = {
     "build": compile_project,
     "lsp-start": lambda project: CLANGD.start(platformio_folder(project), PROJECTS.existing(project)), "lsp-send": CLANGD.send, "lsp-read": CLANGD.read,
     "ports": BOARD.ports, "serial-open": BOARD.serial_open, "serial-write": BOARD.serial_write, "serial-read": BOARD.serial_box.read, "serial-close": BOARD.serial_close,
+    "link-open": LINK.open, "link-read": LINK.box.read, "link-write": LINK.write, "link-drop": LINK.drop, "link-close": LINK.close,
     "board-install": BOARD.install, "board-compile": lambda project, port="": BOARD.compile(platformio_folder(project), port), "board-read": BOARD.job_box.read, "board-stop": BOARD.stop_job,
 }
 
@@ -117,3 +120,4 @@ if __name__ == "__main__":
         CLANGD.stop()
         BOARD.stop_job()
         BOARD.serial_close()
+        LINK.close()
